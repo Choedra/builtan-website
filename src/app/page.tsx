@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ServiceGrid } from "@/components/ServiceGrid";
 import { CtaBand } from "@/components/CtaBand";
-import hero from "../../public/images/hero.jpg";
+import hero from "../../public/images/home-hero.jpg";
 import about from "../../public/images/about.jpg";
 import s from "./home.module.css";
 
