@@ -1,0 +1,146 @@
+.header {
+  background: var(--charcoal);
+  color: #fff;
+  position: relative;
+  z-index: 20;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 16px 0;
+}
+
+.brand {
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.link {
+  text-decoration: none;
+  padding: 8px 0;
+  border-bottom: 2px solid transparent;
+  transition: border-color 0.2s;
+  white-space: nowrap;
+}
+
+.link:hover,
+.link[aria-current="page"] {
+  border-bottom-color: var(--gold);
+}
+
+.quote {
+  text-decoration: none;
+  background: var(--gold);
+  color: #16281f;
+  font-weight: 700;
+  padding: 11px 20px;
+  border-radius: 4px;
+  white-space: nowrap;
+  transition: background-color 0.2s;
+}
+
+.quote:hover {
+  background: #e3bb62;
+}
+
+.menu {
+  display: none;
+  width: 46px;
+  height: 46px;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1px solid #9aa39c;
+  border-radius: 4px;
+  color: #fff;
+  cursor: pointer;
+}
+
+@media (max-width: 1080px) {
+  .menu {
+    display: inline-flex;
+  }
+
+  .nav {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 8px 4% 24px;
+    background: var(--charcoal);
+    border-top: 1px solid #4d5851;
+    font-size: 17px;
+  }
+
+  /* The menu unfolds down from the bar and folds away faster. */
+  .nav {
+    clip-path: inset(0 0 100% 0);
+    transition:
+      clip-path 0.18s ease-in,
+      display 0.18s allow-discrete;
+  }
+
+  .nav[data-open="true"] {
+    display: flex;
+    clip-path: inset(0 0 0 0);
+    transition:
+      clip-path 0.32s var(--ease-out),
+      display 0.32s allow-discrete;
+  }
+
+  @starting-style {
+    .nav[data-open="true"] {
+      clip-path: inset(0 0 100% 0);
+    }
+  }
+
+  .link {
+    padding: 14px 0;
+    border-bottom: 1px solid #4d5851;
+  }
+
+  .link:hover,
+  .link[aria-current="page"] {
+    border-bottom-color: #4d5851;
+    color: var(--gold-soft);
+  }
+
+  .quote {
+    margin-top: 18px;
+    text-align: center;
+    padding: 14px 20px;
+  }
+}
+
+@media (max-width: 1080px) and (prefers-reduced-motion: reduce) {
+  .nav,
+  .nav[data-open="true"] {
+    clip-path: none;
+    transition: opacity 0.15s, display 0.15s allow-discrete;
+    opacity: 0;
+  }
+  .nav[data-open="true"] {
+    opacity: 1;
+    transition: opacity 0.2s, display 0.2s allow-discrete;
+  }
+  @starting-style {
+    .nav[data-open="true"] {
+      opacity: 0;
+    }
+  }
+}

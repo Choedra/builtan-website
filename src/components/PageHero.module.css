@@ -1,0 +1,103 @@
+.hero {
+  position: relative;
+  color: #fff;
+  background: var(--pine);
+  overflow: hidden;
+}
+
+.photo {
+  object-fit: cover;
+  object-position: 60% 50%;
+}
+
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(35, 45, 39, 0.96) 0%, rgba(35, 45, 39, 0.9) 45%, rgba(35, 45, 39, 0.55) 100%);
+}
+
+.inner {
+  position: relative;
+  z-index: 1;
+  padding: 88px 0 96px;
+}
+
+.place {
+  margin-bottom: 18px;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--gold-soft);
+}
+
+.title {
+  font-size: clamp(42px, 5.2vw, 72px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.015em;
+  margin-bottom: 6px;
+}
+
+/* Same calm entrance as the home page hero: title, then the line under it. */
+.board,
+.lede,
+.cta {
+  animation: settle 0.6s var(--ease-out) both;
+}
+
+.board {
+  display: block;
+}
+
+.lede {
+  animation-delay: 0.08s;
+}
+
+.cta {
+  animation-delay: 0.16s;
+}
+
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .board,
+  .lede,
+  .cta {
+    animation-name: fade;
+    animation-duration: 0.4s;
+  }
+}
+
+.lede {
+  font-size: 21px;
+  line-height: 1.5;
+  max-width: 30em;
+  color: #eef0ec;
+}
+
+@media (max-width: 760px) {
+  .hero::after {
+    background: rgba(35, 45, 39, 0.86);
+  }
+  .inner {
+    padding: 60px 0 68px;
+  }
+  .lede {
+    font-size: 19px;
+  }
+}
+
+.cta {
+  margin-top: 32px;
+}

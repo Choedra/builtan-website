@@ -1,0 +1,29 @@
+/* Layout of the quote and contact pages: the form, with Cheling's details panel beside it. */
+.page {
+  padding: 88px 0 112px;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+  gap: 48px;
+  align-items: start;
+}
+
+.layout > aside {
+  position: sticky;
+  top: 24px;
+}
+
+@media (max-width: 960px) {
+  .page {
+    padding: 56px 0 72px;
+  }
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+  }
+  .layout > aside {
+    position: static;
+  }
+}
