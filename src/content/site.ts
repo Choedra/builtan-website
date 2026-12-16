@@ -11,8 +11,8 @@ export const business = {
   name: "Builtan Home Construction and Maintenance",
   shortName: "Builtan Home",
   tagline: "Your one stop home solution",
-  phone: "", // e.g. "0412 345 678"
-  email: "", // e.g. "hello@builtan.com.au"
+  phone: "0414 065 668",
+  email: "service@builtan.com.au",
   website: "www.builtan.com.au",
   location: "Perth, Western Australia",
 };

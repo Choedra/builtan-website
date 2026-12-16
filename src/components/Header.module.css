@@ -144,3 +144,11 @@
     }
   }
 }
+
+/* Between the phone menu and wide screens there is no room for the phone link in the bar.
+   The number stays in the phone menu, the footer and Our Details. */
+@media (min-width: 1081px) and (max-width: 1219px) {
+  .call {
+    display: none;
+  }
+}

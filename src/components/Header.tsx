@@ -50,7 +50,7 @@ export function Header() {
             </Link>
           ))}
           {business.phone && telHref && (
-            <a href={telHref} className={s.link}>
+            <a href={telHref} className={`${s.link} ${s.call}`}>
               Call {business.phone}
             </a>
           )}
