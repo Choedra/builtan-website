@@ -1,0 +1,41 @@
+.form {
+  display: grid;
+  gap: 20px;
+  background: var(--card);
+  border: 1px solid #d5d0c5;
+  border-radius: 8px;
+  padding: 36px;
+}
+
+.alert {
+  padding: 12px 14px;
+  border-left: 4px solid #a3332a;
+  border-radius: 2px;
+  background: #f8e9e4;
+  color: #7a2620;
+  font-weight: 600;
+  font-size: 16px;
+  animation: fade 0.15s ease-out;
+}
+
+.submit {
+  min-height: 54px;
+  margin-top: 4px;
+}
+
+.help {
+  font-size: 15px;
+  color: #4c5750;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 560px) {
+  .form {
+    padding: 26px 20px;
+  }
+}

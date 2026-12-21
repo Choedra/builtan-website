@@ -1,0 +1,181 @@
+/* Form controls for the sign-in page and dashboard, in the website's own look. */
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.labelRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.label {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.control {
+  position: relative;
+}
+
+.input {
+  width: 100%;
+  min-height: 48px;
+  padding: 11px 13px;
+  border: 1px solid #a6aaa4;
+  border-radius: 4px;
+  background: #fffcf8;
+  color: var(--ink);
+  font: 400 17px/1.4 var(--font-sans), Arial, sans-serif;
+  transition: border-color 0.15s;
+}
+
+.input:hover {
+  border-color: #7d837d;
+}
+
+.input[aria-invalid="true"] {
+  border-color: #a3332a;
+}
+
+.withToggle {
+  padding-right: 72px;
+}
+
+.textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.select {
+  appearance: none;
+  padding-right: 40px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2326352d' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+}
+
+.toggle {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--link);
+  font: 700 15px/1 var(--font-sans), Arial, sans-serif;
+  cursor: pointer;
+}
+
+.toggle:hover {
+  background: var(--stone);
+}
+
+.error {
+  color: #a3332a;
+  font-weight: 600;
+  font-size: 15px;
+  animation: fade 0.15s ease-out;
+}
+
+.hint {
+  color: #4c5750;
+  font-size: 15px;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+}
+
+.box {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--charcoal);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  font: 700 16px/1 var(--font-sans), Arial, sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s,
+    transform 0.1s;
+}
+
+.button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.button:disabled {
+  opacity: 0.65;
+  cursor: progress;
+}
+
+.primary {
+  background: var(--charcoal);
+  color: #fff;
+}
+
+.primary:hover:not(:disabled) {
+  background: var(--pine);
+}
+
+.gold {
+  background: var(--gold);
+  color: #16281f;
+}
+
+.gold:hover:not(:disabled) {
+  background: #e3bb62;
+}
+
+.quiet {
+  background: transparent;
+  border-color: #a6aaa4;
+  color: var(--ink);
+}
+
+.quiet:hover:not(:disabled) {
+  background: #fffcf8;
+  border-color: var(--charcoal);
+}
+
+.danger {
+  background: #8f2f26;
+  color: #fff;
+}
+
+.danger:hover:not(:disabled) {
+  background: #74241d;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button:active:not(:disabled) {
+    transform: none;
+  }
+}

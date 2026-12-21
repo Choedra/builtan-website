@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Hanken_Grotesk, Zilla_Slab } from "next/font/google";
-import { Header } from "@/components/Header";
-import { Footer } from "@/components/Footer";
+import { Providers } from "./providers";
 import "./globals.css";
 
 // Headings: a sturdy slab serif, at home with timber and building work.
@@ -42,10 +41,9 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en-AU" className={`${sans.variable} ${slab.variable}`}>
-      <body>
-        <Header />
-        <main id="main">{children}</main>
-        <Footer />
+      {/* Browser extensions (e.g. ColorZilla) add attributes to <body>; don't warn about those. */}
+      <body suppressHydrationWarning>
+        <Providers>{children}</Providers>
       </body>
     </html>
   );

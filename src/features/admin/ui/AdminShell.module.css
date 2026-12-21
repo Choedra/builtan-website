@@ -1,0 +1,245 @@
+.shell {
+  display: grid;
+  grid-template-columns: 264px minmax(0, 1fr);
+  min-height: 100dvh;
+}
+
+.gate {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  color: #4c5750;
+  font-size: 17px;
+}
+
+.skip {
+  position: absolute;
+  left: 12px;
+  top: -60px;
+  z-index: 50;
+  padding: 10px 14px;
+  background: var(--gold);
+  color: #16281f;
+  font-weight: 700;
+  border-radius: 4px;
+}
+
+.skip:focus {
+  top: 12px;
+}
+
+/* ---- Sidebar ---- */
+
+.side {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  padding: 24px 16px 22px;
+  background: var(--charcoal);
+  color: #fff;
+}
+
+.brandRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 6px 22px;
+  border-bottom: 1px solid rgb(255 255 255 / 0.12);
+}
+
+.brand {
+  text-decoration: none;
+}
+
+.menu {
+  display: none;
+}
+
+.nav {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 18px;
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border-left: 3px solid transparent;
+  border-radius: 0 4px 4px 0;
+  color: #d8d5cc;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+
+.link:hover {
+  color: #fff;
+}
+
+/* The page you're on. */
+.link[aria-current="page"] {
+  border-left-color: var(--gold);
+  background: rgb(255 255 255 / 0.08);
+  color: #fff;
+}
+
+/* A section you're inside (e.g. Settings while editing the Home page): just brighter text. */
+.link[aria-current="true"] {
+  color: #fff;
+}
+
+/* Pages inside Settings, hung off a thin guide line. */
+.subnav {
+  display: grid;
+  margin: 2px 0 10px 16px;
+  border-left: 1px solid rgb(255 255 255 / 0.16);
+}
+
+.subLabel {
+  padding: 6px 0 4px 16px;
+  color: #a9a69d;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.subLink {
+  display: flex;
+  align-items: center;
+  min-height: 38px;
+  margin-left: -1px;
+  padding: 0 12px 0 15px;
+  border-left: 2px solid transparent;
+  color: #c9c6bd;
+  font-size: 15.5px;
+  text-decoration: none;
+  transition: color 0.15s;
+}
+
+.subLink:hover {
+  color: #fff;
+}
+
+.subLink[aria-current="page"] {
+  border-left-color: var(--gold);
+  color: var(--gold-soft);
+  font-weight: 600;
+}
+
+.account {
+  display: grid;
+  gap: 10px;
+  margin-top: auto;
+  padding: 18px 8px 0;
+  border-top: 1px solid rgb(255 255 255 / 0.12);
+}
+
+.who {
+  display: grid;
+  line-height: 1.35;
+}
+
+.name {
+  font-weight: 700;
+}
+
+.email {
+  overflow: hidden;
+  color: #c9c6bd;
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.site {
+  color: var(--gold-soft);
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.signOut {
+  justify-self: start;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid rgb(255 255 255 / 0.3);
+  border-radius: 4px;
+  background: transparent;
+  color: #fff;
+  font: 600 15px/1 var(--font-sans), Arial, sans-serif;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+
+.signOut:hover:not(:disabled) {
+  border-color: #fff;
+}
+
+/* ---- Content ---- */
+
+.main {
+  width: min(1040px, 100%);
+  padding: 44px 48px 96px;
+}
+
+.preview {
+  margin-bottom: 32px;
+  padding: 12px 16px;
+  border-left: 4px solid var(--gold);
+  border-radius: 2px;
+  background: var(--card);
+  font-size: 15px;
+}
+
+/* ---- Phones and small tablets: the sidebar becomes a top bar ---- */
+
+@media (max-width: 900px) {
+  .shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .side {
+    position: sticky;
+    z-index: 20;
+    height: auto;
+    padding: 12px 16px;
+  }
+
+  .brandRow {
+    padding: 0;
+    border-bottom: 0;
+  }
+
+  .menu {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid rgb(255 255 255 / 0.35);
+    border-radius: 4px;
+    background: transparent;
+    color: #fff;
+    font: 700 15px/1 var(--font-sans), Arial, sans-serif;
+    cursor: pointer;
+  }
+
+  .nav {
+    display: none;
+    padding: 12px 0 6px;
+  }
+
+  .nav[data-open="true"] {
+    display: flex;
+  }
+
+  .main {
+    padding: 28px 20px 72px;
+  }
+}

@@ -39,6 +39,27 @@
   color: var(--gold-soft);
 }
 
+.compact {
+  gap: 10px;
+}
+
+.compact .mark {
+  width: 34px;
+  height: 46px;
+}
+
+.compact .name {
+  font-size: 19px;
+  white-space: nowrap;
+}
+
+.compact .sub {
+  margin-bottom: 0;
+  font-size: 8.5px;
+  letter-spacing: 1.1px;
+  white-space: nowrap;
+}
+
 @media (max-width: 420px) {
   .name {
     font-size: 20px;
