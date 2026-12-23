@@ -80,6 +80,7 @@ function DetailsForm({ business }: { business: BusinessDetails }) {
         pending={update.isPending}
         error={update.error}
         savedAt={business.updatedAt}
+        saved={update.isSuccess}
         onDiscard={() => {
           setDraft(toDraft(business));
           setErrors({});

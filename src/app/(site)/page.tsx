@@ -1,27 +1,18 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ServiceGrid } from "@/components/ServiceGrid";
 import { CtaBand } from "@/components/CtaBand";
-import hero from "../../../public/images/home-hero.jpg";
-import about from "../../../public/images/about.jpg";
+import { SitePhoto } from "@/components/SitePhoto";
+import { getHome } from "@/lib/content";
 import s from "./home.module.css";
 
-const values = ["Practical solutions", "Clear communication", "Pride in our workmanship"];
+export const revalidate = 60;
 
-export default function Home() {
+export default async function Home() {
+  const home = await getHome();
   return (
     <>
       <section className={s.hero} aria-labelledby="hero-title">
-        <Image
-          src={hero}
-          alt=""
-          fill
-          loading="eager"
-          fetchPriority="high"
-          placeholder="blur"
-          sizes="100vw"
-          className={s.heroPhoto}
-        />
+        <SitePhoto url={home.heroPhoto.url} fill priority className={s.heroPhoto} />
         <div className={`wrap ${s.heroInner}`}>
           <p className={s.place}>Perth, Western Australia</p>
           <h1 id="hero-title" className={s.heroTitle}>
@@ -32,7 +23,7 @@ export default function Home() {
               <span className={s.board}>Maintained with Care.</span>
             </span>
           </h1>
-          <p className={s.heroLede}>Carpentry, repairs and reliable property maintenance for homes across Perth.</p>
+          <p className={s.heroLede}>{home.heroLede}</p>
           <Link href="/quote" className="btn">
             Request a quote
           </Link>
@@ -41,10 +32,9 @@ export default function Home() {
 
       <section id="about" className={s.section} aria-labelledby="about-title">
         <div className={`wrap ${s.split}`}>
-          <Image
-            src={about}
-            alt="Carpenters building a timber deck beside a house"
-            placeholder="blur"
+          <SitePhoto
+            url={home.aboutPhoto.url}
+            alt={home.aboutPhoto.alt}
             sizes="(max-width: 760px) 92vw, 540px"
             className={s.aboutPhoto}
           />
@@ -52,18 +42,15 @@ export default function Home() {
             <h2 id="about-title" className={s.h2}>
               Your Trusted Home Partner
             </h2>
-            <p className={s.body}>
-              Builtan Home serves Perth homeowners and property managers with carpentry, renovation and property
-              maintenance services.
-            </p>
+            <p className={s.body}>{home.aboutText}</p>
             <p className={s.focusLead}>On every job we focus on:</p>
             <ul className={s.values}>
-              {values.map((v) => (
-                <li key={v}>
+              {home.values.map((v, i) => (
+                <li key={`${i}-${v.text}`}>
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M5 12.5l4.5 4.5L19 7.5" />
                   </svg>
-                  {v}
+                  {v.text}
                 </li>
               ))}
             </ul>

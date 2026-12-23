@@ -4,8 +4,8 @@ import { clone, now, store } from "./mockStore";
 
 /*
  * Backend:
- *   GET   /content/about                             → { data: AboutContent }
- *   PATCH /content/about   UpdateAboutContentInput   → { data: AboutContent }
+ *   GET   /content/about?includeInactive=true        → { data: AboutContent }  (public GET omits inactive values)
+ *   PATCH /content/about   UpdateAboutContentInput   → { data: AboutContent }  (`values` is the full list)
  */
 
 export async function getAboutContent(): Promise<AboutContent> {
@@ -13,7 +13,7 @@ export async function getAboutContent(): Promise<AboutContent> {
     await mockDelay();
     return clone(store.about);
   }
-  const { data } = await request<Item<AboutContent>>("/content/about");
+  const { data } = await request<Item<AboutContent>>("/content/about?includeInactive=true");
   return data;
 }
 

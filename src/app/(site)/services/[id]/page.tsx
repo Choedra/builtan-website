@@ -1,40 +1,40 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { services } from "@/content/site";
 import { PageHero } from "@/components/PageHero";
 import { CtaBand } from "@/components/CtaBand";
-import banner from "../../../../../public/images/hero.jpg";
+import { SitePhoto } from "@/components/SitePhoto";
+import { getBanner, getService, getServices } from "@/lib/content";
 import s from "@/components/Blocks.module.css";
 
-// One page per service, as on Cheling's original site (service-carpentry.html and so on).
-export function generateStaticParams() {
-  return services.map((sv) => ({ id: sv.id }));
+// One page per active service. Services added later in the dashboard get their page on first visit.
+export async function generateStaticParams() {
+  return (await getServices()).map((sv) => ({ id: sv.id }));
 }
 
-export const dynamicParams = false;
+export const dynamicParams = true;
+export const revalidate = 60;
 
 type Props = { params: Promise<{ id: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
-  const sv = services.find((x) => x.id === id);
+  const sv = await getService(id);
   return sv ? { title: sv.name, description: sv.text } : {};
 }
 
 export default async function ServicePage({ params }: Props) {
   const { id } = await params;
-  const sv = services.find((x) => x.id === id);
+  const [sv, banner] = await Promise.all([getService(id), getBanner("about")]);
   if (!sv) notFound();
 
   return (
     <>
-      <PageHero title={sv.name} lede={sv.text} image={banner} quoteHref={`/quote?service=${sv.id}`} />
+      <PageHero title={sv.name} lede={sv.text} image={banner.photo} quoteHref={`/quote?service=${sv.id}`} />
 
       <section className={s.section} aria-labelledby="service-title">
         <div className={`wrap ${s.split}`}>
-          <Image src={sv.image} alt={sv.alt} placeholder="blur" sizes="(max-width: 760px) 92vw, 560px" className={s.photo} />
+          <SitePhoto url={sv.photo.url} alt={sv.photo.alt} sizes="(max-width: 760px) 92vw, 560px" className={s.photo} />
           <div>
             <h2 id="service-title" className={s.h2}>
               {sv.name}

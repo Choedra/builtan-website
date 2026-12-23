@@ -2,9 +2,15 @@
 export const routes = {
   home: "/",
   signIn: "/login",
+  register: "/register",
+  changePassword: "/change-password",
   dashboard: {
     overview: "/dashboard",
     settings: "/dashboard/settings",
+    users: "/dashboard/users",
+    clients: "/dashboard/clients",
+    audit: "/dashboard/audit",
+    profile: "/dashboard/profile",
     website: {
       homePage: "/dashboard/settings/website/home-page",
       about: "/dashboard/settings/website/about",

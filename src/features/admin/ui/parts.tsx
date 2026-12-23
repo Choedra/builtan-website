@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { routes } from "@/config/routes";
 import { Button, TextField } from "@/features/shared/components/Fields";
 import { checkPhoto, type PhotoPurpose } from "../api/photos";
@@ -52,6 +52,42 @@ export function Panel({ title, lede, children }: { title: string; lede?: string;
   );
 }
 
+export type NoticeState = { text: string; kind: "ok" | "error" } | null;
+
+/** A message for list actions (added, deleted, switched off…). Clears itself after a few seconds. */
+export function useNotice() {
+  const [notice, setNotice] = useState<NoticeState>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  const show = useCallback((text: string, kind: "ok" | "error" = "ok") => {
+    clearTimeout(timer.current);
+    setNotice({ text, kind });
+    timer.current = setTimeout(() => setNotice(null), kind === "error" ? 10000 : 6000);
+  }, []);
+  const clear = useCallback(() => setNotice(null), []);
+
+  return { notice, show, clear };
+}
+
+export function Notice({ notice, onDismiss }: { notice: NoticeState; onDismiss: () => void }) {
+  if (!notice) return <div role="status" aria-live="polite" />;
+  return (
+    <div role={notice.kind === "error" ? "alert" : "status"} aria-live="polite" className={`${s.notice} ${notice.kind === "error" ? s.noticeError : s.noticeOk}`}>
+      <span>{notice.kind === "ok" ? "✓ " : ""}{notice.text}</span>
+      <button type="button" className={s.noticeClose} onClick={onDismiss} aria-label="Dismiss message">
+        ×
+      </button>
+    </div>
+  );
+}
+
+/** "Shown on the website" / "Hidden" label for items that can be switched off. */
+export function ActiveBadge({ active }: { active: boolean }) {
+  return <span className={`${s.badge} ${active ? s.badgeOn : s.badgeOff}`}>{active ? "Shown on website" : "Hidden"}</span>;
+}
+
 /** Loading and error states for a page's data. Renders children once data is there. */
 export function LoadState({
   isPending,
@@ -92,14 +128,18 @@ export function SaveRow({
   pending,
   error,
   savedAt,
+  saved = false,
   onDiscard,
 }: {
   dirty: boolean;
   pending: boolean;
   error: Error | null;
   savedAt?: string;
+  /** The last save worked (pass the mutation's isSuccess). Shows a clear confirmation while nothing is unsaved. */
+  saved?: boolean;
   onDiscard?: () => void;
 }) {
+  const confirmed = saved && !dirty && !pending && !error;
   return (
     <div className={s.saveRow}>
       <Button type="submit" disabled={!dirty || pending}>
@@ -110,14 +150,16 @@ export function SaveRow({
           Discard
         </Button>
       )}
-      <p className={error ? s.saveError : s.saveNote} aria-live="polite">
+      <p className={error ? s.saveError : confirmed ? s.saveOk : s.saveNote} role="status" aria-live="polite">
         {error
           ? `Not saved. ${error.message}`
           : dirty
             ? "You have changes that aren’t saved."
-            : savedAt
-              ? `Last saved ${formatWhen(savedAt)}.`
-              : ""}
+            : confirmed
+              ? `✓ Saved. Your changes are on the website now.${savedAt ? ` (${formatWhen(savedAt)})` : ""}`
+              : savedAt
+                ? `Last saved ${formatWhen(savedAt)}.`
+                : ""}
       </p>
     </div>
   );

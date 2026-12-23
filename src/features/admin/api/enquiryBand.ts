@@ -5,7 +5,7 @@ import { clone, now, store } from "./mockStore";
 /*
  * Backend ("Let's Start Your Project" band at the foot of most pages):
  *   GET   /content/enquiry-band                            → { data: EnquiryBand }
- *   PATCH /content/enquiry-band   UpdateEnquiryBandInput   → { data: EnquiryBand }
+ *   PATCH /content/enquiry-band   UpdateEnquiryBandInput   → { data: EnquiryBand }  (`active: false` hides the band)
  */
 
 export async function getEnquiryBand(): Promise<EnquiryBand> {

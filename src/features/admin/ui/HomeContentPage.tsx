@@ -1,10 +1,10 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { TextArea, TextField } from "@/features/shared/components/Fields";
+import { Button, Checkbox, TextArea, TextField } from "@/features/shared/components/Fields";
 import { useHomeContent, useUpdateHomeContent } from "../hooks/useHomeContent";
-import type { HomeContent, UpdateHomeContentInput } from "../types/content";
-import { LoadState, PageHeader, Panel, PhotoField, SaveRow } from "./parts";
+import type { HomeContent, HomeValue, UpdateHomeContentInput } from "../types/content";
+import { LoadState, Notice, PageHeader, Panel, PhotoField, SaveRow, useNotice } from "./parts";
 import s from "./admin.module.css";
 
 type Draft = Required<UpdateHomeContentInput>;
@@ -37,6 +37,7 @@ export function HomeContentPage() {
 
 function HomeForm({ home }: { home: HomeContent }) {
   const update = useUpdateHomeContent();
+  const { notice, show, clear } = useNotice();
   const [draft, setDraft] = useState<Draft>(() => toDraft(home));
   const [errors, setErrors] = useState<Errors>({});
   const dirty = JSON.stringify(draft) !== JSON.stringify(toDraft(home));
@@ -51,11 +52,22 @@ function HomeForm({ home }: { home: HomeContent }) {
     const next: Errors = {};
     if (!draft.heroLede.trim()) next.heroLede = "Add a short line under the headline.";
     if (!draft.aboutText.trim()) next.aboutText = "Add a few words about Builtan Home.";
-    if (draft.values.some((v) => !v.trim())) next.values = "Fill in all three points.";
+    if (draft.values.length > 50) next.values = "You can have up to 50 points.";
+    else if (draft.values.some((v) => !v.text.trim())) next.values = "Fill in every point, or remove the empty ones.";
     setErrors(next);
     if (Object.keys(next).length) return;
 
     update.mutate(draft, { onSuccess: (saved) => setDraft(toDraft(saved)) });
+  }
+
+  const setValue = (i: number, patch: Partial<HomeValue>) =>
+    set("values", draft.values.map((v, j) => (j === i ? { ...v, ...patch } : v)));
+
+  function removeValue(i: number) {
+    const text = draft.values[i].text.trim();
+    if (!window.confirm(`Permanently remove ${text ? `“${text}”` : "this point"}? This can’t be undone once you save.`)) return;
+    set("values", draft.values.filter((_, j) => j !== i));
+    show("Point removed. Press “Save changes” to finish.");
   }
 
   return (
@@ -96,16 +108,36 @@ function HomeForm({ home }: { home: HomeContent }) {
         <fieldset className={s.fieldset}>
           <legend className={s.legend}>On every job we focus on</legend>
           {errors.values && <p className={s.saveError}>{errors.values}</p>}
-          <div className={s.threeUp}>
+          <Notice notice={notice} onDismiss={clear} />
+          <div className={s.itemList}>
+            {draft.values.length === 0 && <p className={s.saveNote}>No points yet. Add the first one.</p>}
             {draft.values.map((value, i) => (
-              <TextField
-                key={i}
-                label={`Point ${i + 1}`}
-                value={value}
-                maxLength={40}
-                onChange={(e) => set("values", draft.values.map((v, j) => (j === i ? e.target.value : v)))}
-              />
+              <div key={i} className={`${s.fieldset} ${value.active ? "" : s.inactiveItem}`}>
+                <TextField
+                  label={`Point ${i + 1}`}
+                  value={value.text}
+                  maxLength={100}
+                  onChange={(e) => setValue(i, { text: e.target.value })}
+                />
+                <div className={s.itemActions}>
+                  <Checkbox checked={value.active} onChange={(e) => setValue(i, { active: e.target.checked })}>
+                    Shown on the website
+                  </Checkbox>
+                  <Button variant="quiet" className={s.removeBtn} onClick={() => removeValue(i)} aria-label={`Remove point ${i + 1}`}>
+                    Remove
+                  </Button>
+                </div>
+              </div>
             ))}
+          </div>
+          <div className={s.addRow}>
+            <Button
+              variant="quiet"
+              disabled={draft.values.length >= 50}
+              onClick={() => set("values", [...draft.values, { text: "", active: true }])}
+            >
+              Add a point
+            </Button>
           </div>
         </fieldset>
       </Panel>
@@ -115,6 +147,7 @@ function HomeForm({ home }: { home: HomeContent }) {
         pending={update.isPending}
         error={update.error}
         savedAt={home.updatedAt}
+        saved={update.isSuccess}
         onDiscard={() => {
           setDraft(toDraft(home));
           setErrors({});

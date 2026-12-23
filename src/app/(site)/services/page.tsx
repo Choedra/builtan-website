@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { PageHero } from "@/components/PageHero";
 import { ServiceGrid } from "@/components/ServiceGrid";
 import { CtaBand } from "@/components/CtaBand";
-import hero from "../../../../public/images/carpentry.jpg";
+import { getBanner } from "@/lib/content";
 import s from "@/components/Blocks.module.css";
 
 export const metadata: Metadata = {
@@ -17,10 +17,13 @@ const steps = [
   { title: "We Get It Done", text: "We complete the agreed work with care and attention." },
 ];
 
-export default function ServicesPage() {
+export const revalidate = 60;
+
+export default async function ServicesPage() {
+  const banner = await getBanner("services");
   return (
     <>
-      <PageHero title="Our Services" lede="Practical solutions. Quality workmanship." image={hero} />
+      <PageHero title="Our Services" lede={banner.lede} image={banner.photo} />
 
       <section className={`${s.section} ${s.stone}`} aria-labelledby="services-title">
         <div className="wrap">

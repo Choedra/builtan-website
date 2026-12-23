@@ -1,19 +1,18 @@
-import Image from "next/image";
 import Link from "next/link";
-import { services } from "@/content/site";
+import { getServices } from "@/lib/content";
+import { SitePhoto } from "./SitePhoto";
 import s from "./Blocks.module.css";
 
-// Cheling's six services. The whole card (photo, title and text) is one link to the service's page,
+// The six services. The whole card (photo, title and text) is one link to the service's page,
 // so it is an easy target on a phone.
-export function ServiceGrid() {
+export async function ServiceGrid() {
+  const services = await getServices();
   return (
     <ul className={s.services}>
       {services.map((sv) => (
         <li key={sv.id} className={s.service}>
-          <Image
-            src={sv.image}
-            alt=""
-            placeholder="blur"
+          <SitePhoto
+            url={sv.photo.url}
             sizes="(max-width: 700px) 92vw, (max-width: 1080px) 46vw, 380px"
             className={s.servicePhoto}
           />

@@ -14,6 +14,12 @@ export interface List<T> {
 
 // ---- Home page ---------------------------------------------------------------
 
+export interface HomeValue {
+  text: string;
+  /** Shown on the website. */
+  active: boolean;
+}
+
 export interface HomeContent {
   /** Large photo behind "Built with Precision. Maintained with Care." */
   heroPhoto: Photo;
@@ -22,27 +28,30 @@ export interface HomeContent {
   aboutPhoto: Photo;
   /** The paragraph beside the About photo. */
   aboutText: string;
-  /** "On every job we focus on:" list, 3 items. */
-  values: string[];
+  /** "On every job we focus on:" list. Any length; inactive items are kept but not shown on the website. */
+  values: HomeValue[];
   updatedAt: string;
 }
 
 export type UpdateHomeContentInput = Partial<Omit<HomeContent, "updatedAt">>;
 
-// ---- Services (always Cheling's six, edited not added) -----------------------
+// ---- Services -----------------------
 
 export interface ServiceContent {
-  /** Stable slug used in the URL: carpentry, roofing, painting, bathroom, paving, maintenance. */
+  /** URL slug, made by the backend from the name when the service is added (e.g. "carpentry"). */
   id: string;
   name: string;
   /** Used in "Get a quote for …", e.g. "roofing or gutters". */
   short: string;
   text: string;
   photo: Photo;
+  /** Shown on the website. */
+  active: boolean;
   updatedAt: string;
 }
 
-export type UpdateServiceInput = Partial<Pick<ServiceContent, "name" | "short" | "text" | "photo">>;
+export type CreateServiceInput = Pick<ServiceContent, "name" | "short" | "text" | "photo"> & { active?: boolean };
+export type UpdateServiceInput = Partial<Pick<ServiceContent, "name" | "short" | "text" | "photo" | "active">>;
 
 // ---- Project gallery ---------------------------------------------------------
 
@@ -52,6 +61,8 @@ export interface Project {
   /** One of the service names, used by the gallery filter. */
   category: string;
   photo: Photo;
+  /** Shown in the website gallery. */
+  active: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -60,6 +71,7 @@ export interface CreateProjectInput {
   title: string;
   category: string;
   photo: Photo;
+  active?: boolean;
 }
 
 export type UpdateProjectInput = Partial<CreateProjectInput>;
@@ -80,6 +92,8 @@ export type UpdateBusinessDetailsInput = Partial<Omit<BusinessDetails, "updatedA
 export interface AboutValue {
   title: string;
   text: string;
+  /** Shown on the website. */
+  active: boolean;
 }
 
 export interface AboutContent {
@@ -89,7 +103,7 @@ export interface AboutContent {
   intro: string;
   /** Second paragraph. */
   focus: string;
-  /** "Our Values": always three. */
+  /** "Our Values": any length. */
   values: AboutValue[];
   updatedAt: string;
 }
@@ -127,6 +141,8 @@ export interface GalleryNote {
 export interface EnquiryBand {
   heading: string;
   text: string;
+  /** Show the band on the website. */
+  active: boolean;
   updatedAt: string;
 }
 

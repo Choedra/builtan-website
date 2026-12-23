@@ -1,5 +1,23 @@
 # Dashboard integration (for the backend)
 
+> **Status: the backend exists.** The Spring Boot service in `../bultan` implements every endpoint below
+> plus roles, user management, audit and uploads. Run it, then set `NEXT_PUBLIC_BACKEND_URL=http://localhost:8080`
+> (see `.env.example`). Extra endpoints added beyond this document:
+>
+> | Method & path | Who | Purpose |
+> | --- | --- | --- |
+> | `POST /auth/register` | anyone | Client self-registration (always role `client`) |
+> | `POST /auth/change-password` | signed in | `{ currentPassword, newPassword }` → 204. New staff must call this first |
+> | `GET /admin/users?role=staff\|client&q=` | admin | List staff or clients |
+> | `POST /admin/users/staff` | admin | Add staff; a temporary password is emailed to them |
+> | `PATCH /admin/users/:id`, `PATCH …/status`, `POST …/reset-password` | admin | Edit staff only. Clients are read-only (403) |
+> | `GET /staff/clients[/:id]` | staff, admin | Clients; details a client hid are blank for staff |
+> | `GET /me`, `PATCH /me` | signed in | Own profile: name, phone, address, photo, hide email/phone/address |
+> | `GET /admin/audit-logs?page=&action=&userId=` | admin | Audit trail: who, what, IP, location |
+> | `POST /uploads` purpose `profile` | any signed-in user | Profile photo (other purposes: admin only) |
+>
+> Roles are `admin`, `staff`, `client`. `Session` also carries `mustChangePassword`.
+
 The sign-in page (`/login`) and admin dashboard (`/dashboard`) are built and run on mock data.
 So far the dashboard has one working area: **Settings › Website** (`/dashboard/settings/website/…`),
 where the admin edits the public website's photos and text. Jobs, customers, quotes and the other
@@ -42,6 +60,21 @@ Every request and response shape is in `src/features/auth/types/auth.ts` and
 `src/features/admin/types/content.ts`. If the backend returns something different, change the
 type or map it inside the `api/` function, not in the hooks or UI.
 
+## Showing, hiding and deleting content
+
+Values, services, projects and the enquiry band can be switched off without losing them (`active: false`);
+values, services and projects can also be deleted for good.
+
+- Home `values` is `{ text, active }[]`; About `values` is `{ title, text, active }[]`. Any length (the
+  backend allows up to 50). `PATCH /content/home` and `/content/about` take the **full** `values` list.
+- `ServiceContent`, `Project` and `EnquiryBand` have `active: boolean`.
+- **Public** `GET /content/home|about|services|projects` omit inactive items. The dashboard calls the same
+  URLs with `?includeInactive=true` (admin only) to see everything. The website calls them without it.
+- Services are no longer a fixed six: `POST /content/services { name, short, text, photo, active? }` → 201
+  (the server makes the `id` slug), `PATCH /content/services/:id` (incl. `active`), `DELETE /content/services/:id` → 204.
+- Projects: `POST` and `PATCH` accept `active`; `DELETE` is permanent.
+- Enquiry band: `PATCH { active: false }` hides the band on every page.
+
 ## Endpoints
 
 All responses wrap the result as `{ "data": ... }`. Dates are ISO strings.
@@ -64,7 +97,7 @@ The dashboard sends anyone without a session back to `/login?callbackURL=…`.
 | `getHomeContent`    | `GET /content/home`   |                          | `{ data: HomeContent }` |
 | `updateHomeContent` | `PATCH /content/home` | `UpdateHomeContentInput` | `{ data: HomeContent }` |
 
-`HomeContent = { heroPhoto, heroLede, aboutPhoto, aboutText, values: string[3], updatedAt }`.
+`HomeContent = { heroPhoto, heroLede, aboutPhoto, aboutText, values: { text, active }[], updatedAt }`.
 
 ### About page (`api/about.ts`)
 
@@ -73,7 +106,7 @@ The dashboard sends anyone without a session back to `/login?callbackURL=…`.
 | `getAboutContent`    | `GET /content/about`   |                           | `{ data: AboutContent }` |
 | `updateAboutContent` | `PATCH /content/about` | `UpdateAboutContentInput` | `{ data: AboutContent }` |
 
-`AboutContent = { photo, intro, focus, values: { title, text }[3], updatedAt }`.
+`AboutContent = { photo, intro, focus, values: { title, text, active }[], updatedAt }`.
 
 ### Services (`api/services.ts`)
 
@@ -81,10 +114,12 @@ Always Cheling's six services; they are edited, never added or deleted.
 
 | Function        | Method & path                  | Body                 | Returns                      |
 | --------------- | ------------------------------ | -------------------- | ---------------------------- |
-| `getServices`   | `GET /content/services`        |                      | `{ data: ServiceContent[] }` |
+| `getServices`   | `GET /content/services?includeInactive=true` |            | `{ data: ServiceContent[] }` |
+| `createService` | `POST /content/services`       | `CreateServiceInput` | `{ data: ServiceContent }` (201) |
 | `updateService` | `PATCH /content/services/:id`  | `UpdateServiceInput` | `{ data: ServiceContent }`   |
+| `deleteService` | `DELETE /content/services/:id` |                      | 204                          |
 
-`id` is the slug used in the website URL: `carpentry`, `roofing`, `painting`, `bathroom`, `paving`, `maintenance`.
+`id` is the slug used in the website URL (e.g. `carpentry`); the server creates it from the name.
 
 ### Projects gallery (`api/projects.ts`)
 
@@ -120,7 +155,7 @@ The "Let’s Start Your Project" band near the bottom of most pages. The button 
 | `getEnquiryBand`    | `GET /content/enquiry-band`   |                          | `{ data: EnquiryBand }` |
 | `updateEnquiryBand` | `PATCH /content/enquiry-band` | `UpdateEnquiryBandInput` | `{ data: EnquiryBand }` |
 
-`EnquiryBand = { heading, text, updatedAt }`.
+`EnquiryBand = { heading, text, active, updatedAt }`.
 
 ### Contact details (`api/business.ts`)
 
@@ -142,9 +177,8 @@ A photo uploads as soon as it is picked; the form then saves its URL with the re
 Allowed: JPG, PNG, WebP up to 8 MB (checked in the browser too; please enforce on the server).
 Photo URLs are shown with a plain `<img>`, so any host works.
 
-## Still to do after the backend is live
+## Public website
 
-The public website still reads its text and photos from `src/content/site.ts` and the page
-files, so saving in the dashboard won't change the live site yet. Once the endpoints exist, the
-public pages need to read from the same content (server-side `fetch` with revalidation) so
-Cheling's changes show up. That part is frontend work: tell us when the endpoints are ready.
+The public pages read the same `GET /content/...` endpoints on the server (`src/lib/content.ts`,
+revalidated every 60 seconds), so a dashboard save shows on the website within about a minute. If the
+backend is unset or unreachable they fall back to the built-in defaults, so the site never breaks.

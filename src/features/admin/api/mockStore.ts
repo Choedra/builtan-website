@@ -43,7 +43,7 @@ export const store: {
     aboutPhoto: { url: about.src, alt: "Carpenters building a timber deck beside a house" },
     aboutText:
       "Builtan Home serves Perth homeowners and property managers with carpentry, renovation and property maintenance services.",
-    values: ["Practical solutions", "Clear communication", "Pride in our workmanship"],
+    values: ["Practical solutions", "Clear communication", "Pride in our workmanship"].map((text) => ({ text, active: true })),
     updatedAt: seededAt,
   },
   services: services.map((s) => ({
@@ -52,6 +52,7 @@ export const store: {
     short: s.short,
     text: s.text,
     photo: { url: s.image.src, alt: s.alt },
+    active: true,
     updatedAt: seededAt,
   })),
   projects: [
@@ -66,6 +67,7 @@ export const store: {
     title: title as string,
     category: category as string,
     photo: { url: (image as { src: string }).src, alt: alt as string },
+    active: true,
     createdAt: seededAt,
     updatedAt: seededAt,
   })),
@@ -81,9 +83,9 @@ export const store: {
       "Builtan Home serves Perth homeowners and property managers with carpentry, renovation and property maintenance services.",
     focus: "We focus on practical solutions, clear communication and pride in our workmanship.",
     values: [
-      { title: "Care", text: "Respect for your home and thoughtful attention to each job." },
-      { title: "Clear Communication", text: "Practical advice and clear expectations from enquiry to completion." },
-      { title: "Quality Workmanship", text: "Pride in the details and a professional finish." },
+      { title: "Care", text: "Respect for your home and thoughtful attention to each job.", active: true },
+      { title: "Clear Communication", text: "Practical advice and clear expectations from enquiry to completion.", active: true },
+      { title: "Quality Workmanship", text: "Pride in the details and a professional finish.", active: true },
     ],
     updatedAt: seededAt,
   },
@@ -103,6 +105,7 @@ export const store: {
   enquiryBand: {
     heading: "Let’s Start Your Project",
     text: "Tell us what you need. We’ll review your enquiry and discuss the next steps.",
+    active: true,
     updatedAt: seededAt,
   },
 };

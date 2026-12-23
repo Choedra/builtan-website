@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { getServices, updateService } from "../api/services";
-import type { ServiceContent, UpdateServiceInput } from "../types/content";
+import { createService, deleteService, getServices, updateService } from "../api/services";
+import type { CreateServiceInput, ServiceContent, UpdateServiceInput } from "../types/content";
 import { contentKeys } from "./keys";
 
 export function useServices() {
@@ -27,5 +27,23 @@ export function useUpdateService() {
         list?.map((s) => (s.id === saved.id ? saved : s)),
       );
     },
+  });
+}
+
+export function useCreateService() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (input: CreateServiceInput) => createService(input),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: contentKeys.services }),
+  });
+}
+
+export function useDeleteService() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (id: string) => deleteService(id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: contentKeys.services }),
   });
 }

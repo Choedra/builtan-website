@@ -1,5 +1,5 @@
-import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
+import { SitePhoto } from "./SitePhoto";
 import s from "./PageHero.module.css";
 
 // The banner at the top of every inner page: title, one line about the page, and a quote button.
@@ -12,13 +12,13 @@ export function PageHero({
 }: {
   title: string;
   lede: string;
-  image: StaticImageData;
+  image: { url: string; alt?: string };
   quoteHref?: string;
   showButton?: boolean;
 }) {
   return (
     <section className={s.hero} aria-labelledby="page-title">
-      <Image src={image} alt="" fill loading="eager" placeholder="blur" sizes="100vw" className={s.photo} />
+      <SitePhoto url={image.url} fill priority className={s.photo} />
       <div className={`wrap ${s.inner}`}>
         <p className={s.place}>Perth, Western Australia</p>
         <h1 id="page-title" className={s.title}>
