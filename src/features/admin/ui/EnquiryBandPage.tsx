@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { TextField } from "@/features/shared/components/Fields";
+import { Checkbox, TextField } from "@/features/shared/components/Fields";
 import { useEnquiryBand, useUpdateEnquiryBand } from "../hooks/useEnquiryBand";
 import type { EnquiryBand, UpdateEnquiryBandInput } from "../types/content";
 import { LoadState, PageHeader, Panel, SaveRow } from "./parts";
@@ -10,7 +10,7 @@ import s from "./admin.module.css";
 type Draft = Required<UpdateEnquiryBandInput>;
 type Errors = Partial<Record<keyof Draft, string>>;
 
-const toDraft = ({ heading, text }: EnquiryBand): Draft => ({ heading, text });
+const toDraft = ({ heading, text, active }: EnquiryBand): Draft => ({ heading, text, active });
 
 export function EnquiryBandPage() {
   const { band, isPending, error, refetch } = useEnquiryBand();
@@ -34,7 +34,7 @@ function BandForm({ band }: { band: EnquiryBand }) {
   const [draft, setDraft] = useState<Draft>(() => toDraft(band));
   const [errors, setErrors] = useState<Errors>({});
   const dirty = JSON.stringify(draft) !== JSON.stringify(toDraft(band));
-  const set = (key: keyof Draft, value: string) => {
+  const set = <K extends keyof Draft>(key: K, value: Draft[K]) => {
     setDraft((d) => ({ ...d, [key]: value }));
     setErrors((e) => ({ ...e, [key]: undefined }));
   };
@@ -48,7 +48,7 @@ function BandForm({ band }: { band: EnquiryBand }) {
     if (Object.keys(next).length) return;
 
     update.mutate(
-      { heading: draft.heading.trim(), text: draft.text.trim() },
+      { heading: draft.heading.trim(), text: draft.text.trim(), active: draft.active },
       { onSuccess: (saved) => setDraft(toDraft(saved)) },
     );
   }
@@ -58,6 +58,12 @@ function BandForm({ band }: { band: EnquiryBand }) {
       <Panel title="Wording">
         <TextField label="Heading" value={draft.heading} maxLength={50} error={errors.heading} onChange={(e) => set("heading", e.target.value)} />
         <TextField label="Line under the heading" value={draft.text} maxLength={140} error={errors.text} onChange={(e) => set("text", e.target.value)} />
+      </Panel>
+
+      <Panel title="Visibility" lede="Switch the band off to hide it on every page. Your wording is kept.">
+        <Checkbox checked={draft.active} onChange={(e) => set("active", e.target.checked)}>
+          Show this band on the website
+        </Checkbox>
       </Panel>
 
       <section aria-label="Preview">
@@ -76,6 +82,7 @@ function BandForm({ band }: { band: EnquiryBand }) {
         pending={update.isPending}
         error={update.error}
         savedAt={band.updatedAt}
+        saved={update.isSuccess}
         onDiscard={() => {
           setDraft(toDraft(band));
           setErrors({});

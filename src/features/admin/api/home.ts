@@ -4,8 +4,8 @@ import { clone, now, store } from "./mockStore";
 
 /*
  * Backend:
- *   GET   /content/home                              → { data: HomeContent }
- *   PATCH /content/home   UpdateHomeContentInput     → { data: HomeContent }
+ *   GET   /content/home?includeInactive=true         → { data: HomeContent }  (public GET omits inactive values)
+ *   PATCH /content/home   UpdateHomeContentInput     → { data: HomeContent }  (`values` is the full list)
  */
 
 export async function getHomeContent(): Promise<HomeContent> {
@@ -13,7 +13,8 @@ export async function getHomeContent(): Promise<HomeContent> {
     await mockDelay();
     return clone(store.home);
   }
-  const { data } = await request<Item<HomeContent>>("/content/home");
+  // includeInactive: the dashboard sees hidden items too; the public website never does.
+  const { data } = await request<Item<HomeContent>>("/content/home?includeInactive=true");
   return data;
 }
 

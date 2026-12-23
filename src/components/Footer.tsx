@@ -1,16 +1,19 @@
-import { business, telHref } from "@/content/site";
+import { business as site } from "@/content/site";
+import { getBusiness, telHref } from "@/lib/content";
 import { Lockup } from "./Lockup";
 import s from "./Footer.module.css";
 
-export function Footer() {
+export async function Footer() {
+  const business = await getBusiness();
+  const phoneHref = telHref(business.phone);
   return (
     <footer className={s.footer}>
       <div className={`wrap ${s.row}`}>
         <Lockup tagline={false} />
-        <p className={s.script}>{business.tagline}</p>
+        <p className={s.script}>{site.tagline}</p>
         <address className={s.contact}>
-          {business.phone && telHref && (
-            <a href={telHref} className={s.line}>
+          {business.phone && phoneHref && (
+            <a href={phoneHref} className={s.line}>
               {business.phone}
             </a>
           )}
@@ -19,11 +22,11 @@ export function Footer() {
               {business.email}
             </a>
           )}
-          <span className={s.line}>{business.website}</span>
+          <span className={s.line}>{site.website}</span>
           <span className={s.line}>{business.location}</span>
         </address>
       </div>
-      <div className={`wrap ${s.fine}`}>© 2026 {business.name}</div>
+      <div className={`wrap ${s.fine}`}>© 2026 {site.name}</div>
     </footer>
   );
 }

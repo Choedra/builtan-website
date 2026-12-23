@@ -2,7 +2,7 @@ import { USE_MOCK, mockDelay, request } from "@/lib/api";
 
 /*
  * Backend (signed upload, the same shape as the travel project's logo upload):
- *   POST /uploads  { contentType, sizeBytes, purpose }   purpose: hero | about | banner | service | project
+ *   POST /uploads  { contentType, sizeBytes, purpose }   purpose: hero | about | banner | service | project | profile (profile: any signed-in user)
  *     → { data: { url, fields, publicUrl } }
  *   Then the browser POSTs the file straight to storage (`url` + `fields`, e.g. S3 presigned POST),
  *   and `publicUrl` is what gets saved in a Photo.
@@ -11,7 +11,7 @@ import { USE_MOCK, mockDelay, request } from "@/lib/api";
 export const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
 export const MAX_PHOTO_BYTES = 8 * 1024 * 1024;
 
-export type PhotoPurpose = "hero" | "about" | "banner" | "service" | "project";
+export type PhotoPurpose = "hero" | "about" | "banner" | "service" | "project" | "profile";
 
 /** Checks a file before upload. Returns an error message, or null when it's fine. */
 export function checkPhoto(file: File): string | null {

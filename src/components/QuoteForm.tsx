@@ -1,14 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { services } from "@/content/site";
 import { MAX_PHOTOS, validateQuote, type QuoteErrors } from "@/lib/quote";
 import { useEnquiry } from "./useEnquiry";
 import { BotField, FieldError, SendError, Sent, footnote } from "./FormParts";
 import s from "./QuoteForm.module.css";
 
 // Cheling's Project Enquiry Form.
-export function QuoteForm({ initialService = "" }: { initialService?: string }) {
+export function QuoteForm({ initialService = "", services }: { initialService?: string; services: { id: string; name: string }[] }) {
   const { status, errors, field, onSubmit, onInput, reset } = useEnquiry<QuoteErrors>("/api/quote", validateQuote);
   const [service, setService] = useState(initialService);
   const [photoNote, setPhotoNote] = useState(`optional, up to ${MAX_PHOTOS}`);

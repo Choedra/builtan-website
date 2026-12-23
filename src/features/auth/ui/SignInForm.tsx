@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { routes } from "@/config/routes";
 import { Button, Checkbox, TextField, isEmail } from "@/features/shared/components/Fields";
@@ -43,7 +44,9 @@ export function SignInForm() {
   const leaving = !!session;
 
   useEffect(() => {
-    if (session) router.replace(redirectTo);
+    if (!session) return;
+    // New staff must replace their emailed temporary password before anything else.
+    router.replace(session.mustChangePassword ? routes.changePassword : redirectTo);
   }, [session, redirectTo, router]);
 
   const busy = signIn.isPending || leaving;
@@ -95,7 +98,10 @@ export function SignInForm() {
         {leaving ? "Opening your dashboard…" : signIn.isPending ? "Signing in…" : "Sign in"}
       </Button>
 
-      <p className={s.help}>Forgot your password? Ask your website team to reset it for you.</p>
+      <p className={s.help}>
+        New customer? <Link href={routes.register}>Create an account</Link>. Forgot your password? Ask Builtan Home to
+        reset it for you.
+      </p>
     </form>
   );
 }

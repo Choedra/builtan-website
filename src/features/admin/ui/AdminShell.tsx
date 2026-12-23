@@ -10,10 +10,23 @@ import { useSession } from "@/features/auth/hooks/useSession";
 import { useSignOut } from "@/features/auth/hooks/useSignOut";
 import s from "./AdminShell.module.css";
 
-const nav = [
-  { href: routes.dashboard.overview, label: "Overview" },
-  { href: routes.dashboard.settings, label: "Settings" },
+type Role = "admin" | "staff" | "client";
+type NavItem = { href: string; label: string; roles: Role[] };
+
+// Each role sees (and may open) only its own sections. The backend enforces the same rules.
+const nav: NavItem[] = [
+  { href: routes.dashboard.overview, label: "Overview", roles: ["admin", "staff", "client"] },
+  { href: routes.dashboard.users, label: "Users", roles: ["admin"] },
+  { href: routes.dashboard.clients, label: "Clients", roles: ["staff"] },
+  { href: routes.dashboard.audit, label: "Audit log", roles: ["admin"] },
+  { href: routes.dashboard.profile, label: "My profile", roles: ["admin", "staff", "client"] },
+  { href: routes.dashboard.settings, label: "Settings", roles: ["admin"] },
 ];
+
+const mayOpen = (role: Role, pathname: string) => {
+  const section = nav.filter((n) => n.href !== routes.dashboard.overview).find((n) => pathname.startsWith(n.href));
+  return section ? section.roles.includes(role) : true;
+};
 
 // Shown under Settings while you're in it.
 const websiteNav = [
@@ -29,7 +42,7 @@ const websiteNav = [
 export function AdminShell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
-  const { user, isPending } = useSession();
+  const { session, user, isPending } = useSession();
   const signOut = useSignOut();
   const [open, setOpen] = useState(false);
 
@@ -40,7 +53,12 @@ export function AdminShell({ children }: { children: ReactNode }) {
     }
   }, [isPending, user, pathname, router]);
 
-  if (!user) {
+  // New staff must replace their temporary password before using anything else.
+  useEffect(() => {
+    if (session?.mustChangePassword) router.replace(routes.changePassword);
+  }, [session, router]);
+
+  if (!user || session?.mustChangePassword) {
     return (
       <div className={s.gate} role="status">
         {isPending ? "Checking your sign-in…" : "Taking you to sign in…"}
@@ -73,7 +91,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
         </div>
 
         <nav id="admin-nav" aria-label="Dashboard" className={s.nav} data-open={open}>
-          {nav.map((item) => (
+          {nav.filter((item) => item.roles.includes(user.role)).map((item) => (
             <Link
               key={item.href}
               href={item.href}
@@ -84,7 +102,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
               {item.label}
             </Link>
           ))}
-          {pathname.startsWith(routes.dashboard.settings) && (
+          {user.role === "admin" && pathname.startsWith(routes.dashboard.settings) && (
             <div className={s.subnav} role="group" aria-labelledby="website-nav-label">
               <p id="website-nav-label" className={s.subLabel}>
                 Website
@@ -107,6 +125,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
             <p className={s.who}>
               <span className={s.name}>{user.name}</span>
               <span className={s.email}>{user.email}</span>
+              <span className={s.email}>{user.role === "admin" ? "Administrator" : user.role === "staff" ? "Staff" : "Client"}</span>
             </p>
             <a href={routes.home} target="_blank" rel="noreferrer" className={s.site}>
               View website <span className="visually-hidden">(opens in a new tab)</span>
@@ -130,7 +149,11 @@ export function AdminShell({ children }: { children: ReactNode }) {
             website yet.
           </p>
         )}
-        {children}
+        {mayOpen(user.role, pathname) ? (
+          children
+        ) : (
+          <p role="alert">You don’t have access to this page. Choose something from the menu.</p>
+        )}
       </main>
     </div>
   );

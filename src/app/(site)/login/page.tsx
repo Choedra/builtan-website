@@ -3,7 +3,6 @@ import Image from "next/image";
 import { Suspense } from "react";
 import { PageHero } from "@/components/PageHero";
 import { SignInForm } from "@/features/auth/ui/SignInForm";
-import hero from "../../../../public/images/about.jpg";
 import detail from "../../../../public/images/carpentry.jpg";
 import s from "@/components/Blocks.module.css";
 
@@ -13,7 +12,7 @@ export const metadata: Metadata = { title: "Login", robots: { index: false } };
 export default function LoginPage() {
   return (
     <>
-      <PageHero title="Your Builtan Workspace" lede="Staff and admin workspace." image={hero} showButton={false} />
+      <PageHero title="Your Builtan Workspace" lede="For Builtan admin, staff and customers." image={{ url: "/images/about.jpg", alt: "" }} showButton={false} />
       <section className={s.section} aria-labelledby="access-title">
         <div className={`wrap ${s.split}`}>
           <Image src={detail} alt="Carpentry detail" placeholder="blur" sizes="(max-width: 760px) 92vw, 560px" className={s.photo} />

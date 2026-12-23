@@ -12,7 +12,7 @@ import {
 } from "../hooks/useProjects";
 import { useServices } from "../hooks/useServices";
 import type { GalleryNote, Photo, Project } from "../types/content";
-import { Dialog, LoadState, PageHeader, PhotoField, formatWhen } from "./parts";
+import { ActiveBadge, Dialog, LoadState, Notice, PageHeader, PhotoField, formatWhen, useNotice } from "./parts";
 import s from "./admin.module.css";
 
 type Editing = { mode: "add" } | { mode: "edit"; project: Project } | null;
@@ -21,6 +21,19 @@ export function ProjectsPage() {
   const { projects, isPending, error, refetch } = useProjects();
   const [editing, setEditing] = useState<Editing>(null);
   const [removing, setRemoving] = useState<Project | null>(null);
+  const { notice, show, clear } = useNotice();
+  const toggleProject = useUpdateProject();
+
+  function toggle(project: Project) {
+    const active = !project.active;
+    toggleProject.mutate(
+      { id: project.id, input: { active } },
+      {
+        onSuccess: () => show(active ? `“${project.title}” is now shown in the gallery.` : `“${project.title}” is now hidden from the gallery.`),
+        onError: (e) => show(`Not saved. ${e.message}`, "error"),
+      },
+    );
+  }
 
   return (
     <>
@@ -38,6 +51,7 @@ export function ProjectsPage() {
       <NotePanel />
 
       <h2 className={s.groupTitle}>Gallery photos</h2>
+      <Notice notice={notice} onDismiss={clear} />
       <LoadState isPending={isPending} error={error} onRetry={refetch}>
         {projects.length === 0 ? (
           <div className={s.empty}>
@@ -49,16 +63,20 @@ export function ProjectsPage() {
         ) : (
           <ul className={s.tiles}>
             {projects.map((project) => (
-              <li key={project.id} className={s.tile}>
+              <li key={project.id} className={`${s.tile} ${project.active ? "" : s.inactiveItem}`}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={project.photo.url} alt="" className={s.tilePhoto} />
                 <div className={s.tileText}>
                   <h3 className={s.rowTitle}>{project.title}</h3>
                   <p className={s.meta}>{project.category}</p>
+                  <ActiveBadge active={project.active} />
                 </div>
                 <div className={s.tileActions}>
                   <Button variant="quiet" onClick={() => setEditing({ mode: "edit", project })} aria-label={`Edit ${project.title}`}>
                     Edit
+                  </Button>
+                  <Button variant="quiet" disabled={toggleProject.isPending} onClick={() => toggle(project)} aria-label={`${project.active ? "Deactivate" : "Activate"} ${project.title}`}>
+                    {project.active ? "Deactivate" : "Activate"}
                   </Button>
                   <Button variant="quiet" className={s.removeBtn} onClick={() => setRemoving(project)} aria-label={`Delete ${project.title}`}>
                     Delete
@@ -75,11 +93,27 @@ export function ProjectsPage() {
         onClose={() => setEditing(null)}
         title={editing?.mode === "edit" ? `Edit ${editing.project.title}` : "Add a project"}
       >
-        {editing && <ProjectForm project={editing.mode === "edit" ? editing.project : null} onDone={() => setEditing(null)} />}
+        {editing && (
+          <ProjectForm
+            project={editing.mode === "edit" ? editing.project : null}
+            onDone={(message) => {
+              if (message) show(message);
+              setEditing(null);
+            }}
+          />
+        )}
       </Dialog>
 
       <Dialog open={!!removing} onClose={() => setRemoving(null)} title="Delete this project?">
-        {removing && <ConfirmDelete project={removing} onDone={() => setRemoving(null)} />}
+        {removing && (
+          <ConfirmDelete
+            project={removing}
+            onDone={(message) => {
+              if (message) show(message);
+              setRemoving(null);
+            }}
+          />
+        )}
       </Dialog>
     </>
   );
@@ -87,7 +121,7 @@ export function ProjectsPage() {
 
 type Errors = Partial<Record<"title" | "photo", string>>;
 
-function ProjectForm({ project, onDone }: { project: Project | null; onDone: () => void }) {
+function ProjectForm({ project, onDone }: { project: Project | null; onDone: (message?: string) => void }) {
   const { services } = useServices();
   const categories = services.map((sv) => sv.name);
   const create = useCreateProject();
@@ -109,8 +143,8 @@ function ProjectForm({ project, onDone }: { project: Project | null; onDone: () 
     if (!photo || Object.keys(next).length) return;
 
     const input = { title: title.trim(), category: category || categories[0], photo };
-    if (project) update.mutate({ id: project.id, input }, { onSuccess: onDone });
-    else create.mutate(input, { onSuccess: onDone });
+    if (project) update.mutate({ id: project.id, input }, { onSuccess: () => onDone(`Saved. “${input.title}” is updated on the website.`) });
+    else create.mutate(input, { onSuccess: () => onDone(`Project added. “${input.title}” is now in the gallery.`) });
   }
 
   return (
@@ -142,7 +176,7 @@ function ProjectForm({ project, onDone }: { project: Project | null; onDone: () 
         </p>
       )}
       <div className={s.dialogActions}>
-        <Button variant="quiet" onClick={onDone}>
+        <Button variant="quiet" onClick={() => onDone()}>
           Cancel
         </Button>
         <Button type="submit" disabled={save.isPending}>
@@ -153,7 +187,7 @@ function ProjectForm({ project, onDone }: { project: Project | null; onDone: () 
   );
 }
 
-function ConfirmDelete({ project, onDone }: { project: Project; onDone: () => void }) {
+function ConfirmDelete({ project, onDone }: { project: Project; onDone: (message?: string) => void }) {
   const remove = useDeleteProject();
   return (
     <div className={s.dialogBody}>
@@ -167,10 +201,10 @@ function ConfirmDelete({ project, onDone }: { project: Project; onDone: () => vo
         </p>
       )}
       <div className={s.dialogActions}>
-        <Button variant="quiet" onClick={onDone}>
+        <Button variant="quiet" onClick={() => onDone()}>
           Keep it
         </Button>
-        <Button variant="danger" disabled={remove.isPending} onClick={() => remove.mutate(project.id, { onSuccess: onDone })}>
+        <Button variant="danger" disabled={remove.isPending} onClick={() => remove.mutate(project.id, { onSuccess: () => onDone(`“${project.title}” was deleted.`) })}>
           {remove.isPending ? "Deleting…" : "Delete project"}
         </Button>
       </div>
@@ -231,11 +265,15 @@ function NoteForm({ note }: { note: GalleryNote }) {
             Remove note
           </Button>
         )}
-        <p className={update.error ? s.saveError : s.saveNote} aria-live="polite">
+        <p className={update.error ? s.saveError : update.isSuccess && !dirty ? s.saveOk : s.saveNote} role="status" aria-live="polite">
           {update.error
             ? `Not saved. ${update.error.message}`
             : dirty
               ? "You have changes that aren’t saved."
+              : update.isSuccess
+                ? note.text
+                  ? "✓ Saved. The note is on the website now."
+                  : "✓ Saved. The note is removed from the website."
               : note.text
                 ? `Last saved ${formatWhen(note.updatedAt)}.`
                 : "No note is shown on the website."}

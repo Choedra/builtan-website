@@ -39,3 +39,14 @@
     padding: 26px 20px;
   }
 }
+
+.success {
+  padding: 12px 14px;
+  border-left: 4px solid #2f6b4a;
+  border-radius: 2px;
+  background: #e5f0e9;
+  color: #1c4a32;
+  font-weight: 600;
+  font-size: 16px;
+  animation: fade 0.15s ease-out;
+}

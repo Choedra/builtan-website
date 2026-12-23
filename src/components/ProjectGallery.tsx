@@ -1,10 +1,10 @@
 "use client";
 
-import Image, { type StaticImageData } from "next/image";
 import { useState } from "react";
+import { SitePhoto } from "./SitePhoto";
 import s from "./ProjectGallery.module.css";
 
-export type Project = { title: string; alt: string; category: string; image: StaticImageData };
+export type Project = { title: string; alt: string; category: string; url: string };
 
 // Cheling's project gallery with its category filter.
 export function ProjectGallery({ projects, categories }: { projects: Project[]; categories: string[] }) {
@@ -31,10 +31,9 @@ export function ProjectGallery({ projects, categories }: { projects: Project[]; 
       <ul key={filter} className={s.grid} data-changed={changed || undefined}>
         {shown.map((p, i) => (
           <li key={p.title} className={s.item} style={{ "--i": Math.min(i, 5) } as React.CSSProperties}>
-            <Image
-              src={p.image}
+            <SitePhoto
+              url={p.url}
               alt={p.alt}
-              placeholder="blur"
               sizes="(max-width: 700px) 92vw, (max-width: 1080px) 46vw, 380px"
               className={s.photo}
             />

@@ -4,9 +4,9 @@ import { clone, now, store } from "./mockStore";
 
 /*
  * Backend:
- *   GET    /content/projects                         → { data: Project[] }  (newest first)
- *   POST   /content/projects      CreateProjectInput → { data: Project }
- *   PATCH  /content/projects/:id  UpdateProjectInput → { data: Project }
+ *   GET    /content/projects?includeInactive=true    → { data: Project[] }  (newest first; public GET omits inactive)
+ *   POST   /content/projects      CreateProjectInput → { data: Project }  (`active` optional, default true)
+ *   PATCH  /content/projects/:id  UpdateProjectInput → { data: Project }  (`active` shows or hides it)
  *   DELETE /content/projects/:id                     → 204
  *   GET    /content/gallery-note                     → { data: GalleryNote }
  *   PUT    /content/gallery-note  { text }           → { data: GalleryNote }   ("" hides the note)
@@ -17,14 +17,14 @@ export async function getProjects(): Promise<Project[]> {
     await mockDelay();
     return clone(store.projects);
   }
-  const { data } = await request<List<Project>>("/content/projects");
+  const { data } = await request<List<Project>>("/content/projects?includeInactive=true");
   return data;
 }
 
 export async function createProject(input: CreateProjectInput): Promise<Project> {
   if (USE_MOCK) {
     await mockDelay();
-    const project: Project = { id: `p_${Date.now()}`, ...clone(input), createdAt: now(), updatedAt: now() };
+    const project: Project = { id: `p_${Date.now()}`, ...clone(input), active: input.active ?? true, createdAt: now(), updatedAt: now() };
     store.projects = [project, ...store.projects];
     return clone(project);
   }

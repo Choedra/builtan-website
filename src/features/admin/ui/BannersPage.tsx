@@ -4,13 +4,14 @@ import { useState, type FormEvent } from "react";
 import { Button, TextField } from "@/features/shared/components/Fields";
 import { usePageBanners, useUpdatePageBanner } from "../hooks/usePageBanners";
 import type { BannerPage, PageBanner, Photo } from "../types/content";
-import { Dialog, LoadState, PageHeader, PhotoField, formatWhen } from "./parts";
+import { Dialog, LoadState, Notice, PageHeader, PhotoField, formatWhen, useNotice } from "./parts";
 import s from "./admin.module.css";
 
 export function BannersPage() {
   const { banners, isPending, error, refetch } = usePageBanners();
   const [editingPage, setEditingPage] = useState<BannerPage | null>(null);
   const editing = banners.find((b) => b.page === editingPage) ?? null;
+  const { notice, show, clear } = useNotice();
 
   return (
     <>
@@ -19,6 +20,7 @@ export function BannersPage() {
         title="Page banners"
         lede="The photo and line at the top of each page. Page titles stay the same."
       />
+      <Notice notice={notice} onDismiss={clear} />
       <LoadState isPending={isPending} error={error} onRetry={refetch}>
         <ul className={s.rows}>
           {banners.map((banner) => (
@@ -43,7 +45,15 @@ export function BannersPage() {
         onClose={() => setEditingPage(null)}
         title={editing ? `${editing.pageName} banner` : "Page banner"}
       >
-        {editing && <BannerForm banner={editing} onDone={() => setEditingPage(null)} />}
+        {editing && (
+          <BannerForm
+            banner={editing}
+            onDone={() => {
+              show(`Saved. The ${editing.pageName} banner is updated on the website.`);
+              setEditingPage(null);
+            }}
+          />
+        )}
       </Dialog>
     </>
   );
