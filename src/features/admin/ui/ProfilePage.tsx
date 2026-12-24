@@ -96,7 +96,7 @@ function ProfileForm({ profile }: { profile: UserView }) {
 
       <Panel title="Password">
         <p>
-          <Link href={routes.changePassword} className={s.pick} style={{ display: "inline-flex" }}>
+          <Link href={routes.changePassword} className={s.pick}>
             Change my password
           </Link>
         </p>

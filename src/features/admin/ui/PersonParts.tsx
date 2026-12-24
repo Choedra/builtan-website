@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/features/shared/components/Fields";
 import type { UserView } from "../types/users";
 import { formatWhen } from "./parts";
 import s from "./people.module.css";
@@ -68,9 +69,9 @@ export function ClientRow({
         )}
       </div>
       <div className={s.actions}>
-        <button type="button" className="btn-quiet" onClick={onView} style={{ minHeight: 44, padding: "0 16px", border: "1.5px solid #2c3a33", borderRadius: 6, background: "transparent", fontWeight: 600, cursor: "pointer" }}>
+        <Button variant="quiet" onClick={onView}>
           View
-        </button>
+        </Button>
         {extra}
       </div>
     </li>

@@ -1,4 +1,8 @@
 import type { NextConfig } from "next";
+import { backendPhotoUrl } from "./src/lib/photoHost";
+
+// Photos uploaded in the dashboard are served by the backend at /files/...; let Next resize those too.
+const backend = backendPhotoUrl(process.env.NEXT_PUBLIC_BACKEND_URL);
 
 // Links to pages of Cheling's previous site (about.html, services.html, ...) keep working.
 const oldPages: Record<string, string> = {
@@ -14,6 +18,18 @@ const oldPages: Record<string, string> = {
 const htmlOnly = ["about", "services", "contact"];
 
 const nextConfig: NextConfig = {
+  images: {
+    remotePatterns: backend
+      ? [
+          {
+            protocol: backend.protocol === "http:" ? "http" : "https",
+            hostname: backend.hostname,
+            port: backend.port,
+            pathname: "/files/**",
+          },
+        ]
+      : [],
+  },
   async redirects() {
     return [
       { source: "/index.html", destination: "/", permanent: true },

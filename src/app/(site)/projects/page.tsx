@@ -25,7 +25,7 @@ export default async function ProjectsPage() {
           </h2>
           {note.text && <p className={`${s.body} ${s.intro}`}>{note.text}</p>}
           <ProjectGallery
-            projects={projects.map((p) => ({ title: p.title, alt: p.photo.alt, category: p.category, url: p.photo.url }))}
+            projects={projects.map((p) => ({ id: p.id, title: p.title, alt: p.photo.alt, category: p.category, url: p.photo.url }))}
             categories={categories}
           />
         </div>

@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ServicePage({ params }: Props) {
   const { id } = await params;
-  const [sv, banner] = await Promise.all([getService(id), getBanner("about")]);
+  const [sv, banner] = await Promise.all([getService(id), getBanner("services")]);
   if (!sv) notFound();
 
   return (

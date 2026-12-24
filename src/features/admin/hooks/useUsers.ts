@@ -11,7 +11,7 @@ import {
   updateStaff,
 } from "../api/users";
 import type { CreateStaffInput, UpdateProfileInput, UpdateStaffInput, UserStatus } from "../types/users";
-import { useSessionRefresh } from "./useSessionRefresh";
+import { useSessionRefresh } from "@/features/auth/hooks/useSessionRefresh";
 
 export const userKeys = {
   list: (role: "staff" | "client", q: string) => ["users", role, q] as const,
