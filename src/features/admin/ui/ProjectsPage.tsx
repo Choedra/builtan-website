@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import { Button, SelectField, TextArea, TextField } from "@/features/shared/components/Fields";
+import { useEffect, useState, type FormEvent } from "react";
+import { Button, SelectField, TextField } from "@/features/shared/components/Fields";
 import {
   useCreateProject,
   useDeleteProject,
@@ -12,28 +12,68 @@ import {
 } from "../hooks/useProjects";
 import { useServices } from "../hooks/useServices";
 import type { GalleryNote, Photo, Project } from "../types/content";
-import { ActiveBadge, Dialog, EmptyState, LoadState, Notice, PageHeader, PhotoField, formatWhen, useNotice } from "./parts";
+import {
+  Card,
+  Cards,
+  EditorColumns,
+  FieldError,
+  ListRow,
+  RowBadge,
+  RowEditorActions,
+  RowList,
+  SaveButton,
+  SaveError,
+  Stack,
+  Switch,
+  ViewPageLink,
+  formatSaved,
+  useLeaveWarning,
+  useScrollToError,
+} from "./kit";
+import { AutoTextArea, Dialog, EmptyState, LoadState, Notice, PageHeader, PhotoField, useNotice } from "./parts";
 import s from "./admin.module.css";
 
 type Editing = { mode: "add" } | { mode: "edit"; project: Project } | null;
 
 export function ProjectsPage() {
   const { projects, isPending, error, refetch } = useProjects();
-  const [editing, setEditing] = useState<Editing>(null);
+  /** Which row is open: a project's id, or "new" for the one being added. */
+  const [open, setOpen] = useState<string | null>(null);
+  const [openDirty, setOpenDirty] = useState(false);
   const [removing, setRemoving] = useState<Project | null>(null);
   const { notice, show, clear } = useNotice();
   const toggleProject = useUpdateProject();
+
+  /** One row open at a time: ask before dropping unsaved changes in the row that's open. */
+  function openRow(next: string | null) {
+    if (openDirty && next !== open && !window.confirm("Discard the changes you haven’t saved?")) return;
+    setOpenDirty(false);
+    setOpen(next);
+  }
+
+  const done = (message: string) => {
+    show(message);
+    setOpenDirty(false);
+    setOpen(null);
+  };
 
   function toggle(project: Project) {
     const active = !project.active;
     toggleProject.mutate(
       { id: project.id, input: { active } },
       {
-        onSuccess: () => show(active ? `“${project.title}” is now shown in the gallery.` : `“${project.title}” is now hidden from the gallery.`),
+        onSuccess: () =>
+          show(active ? `“${project.title}” is now shown in the gallery.` : `“${project.title}” is now hidden from the gallery.`),
         onError: (e) => show(`Not saved. ${e.message}`, "error"),
       },
     );
   }
+
+  const addButton = (
+    <Button variant="gold" onClick={() => openRow("new")}>
+      Add project
+    </Button>
+  );
 
   return (
     <>
@@ -42,77 +82,86 @@ export function ProjectsPage() {
         title="Projects"
         lede="The note and photos on your Our Projects page. Newest photos first."
         actions={
-          <Button variant="gold" onClick={() => setEditing({ mode: "add" })}>
-            Add project
-          </Button>
+          <>
+            <ViewPageLink href="/projects" />
+            {addButton}
+          </>
         }
       />
-
-      <NotePanel />
-
-      <h2 className={s.groupTitle}>Gallery photos</h2>
       <Notice notice={notice} onDismiss={clear} />
-      <LoadState isPending={isPending} error={error} onRetry={refetch}>
-        {projects.length === 0 ? (
-          <EmptyState
-            title="No projects yet"
-            text="Add a photo of a finished job to start your gallery."
-            action={
-              <Button variant="gold" onClick={() => setEditing({ mode: "add" })}>
-                Add project
-              </Button>
-            }
-          />
-        ) : (
-          <ul className={s.tiles}>
-            {projects.map((project) => (
-              <li key={project.id} className={`${s.tile} ${project.active ? "" : s.inactiveItem}`}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={project.photo.url} alt="" className={s.tilePhoto} />
-                <div className={s.tileText}>
-                  <h3 className={s.rowTitle}>{project.title}</h3>
-                  <p className={s.meta}>{project.category}</p>
-                  <ActiveBadge active={project.active} />
-                </div>
-                <div className={s.tileActions}>
-                  <Button variant="quiet" size="sm" onClick={() => setEditing({ mode: "edit", project })} aria-label={`Edit ${project.title}`}>
-                    Edit
-                  </Button>
-                  <Button variant="quiet" size="sm" disabled={toggleProject.isPending} onClick={() => toggle(project)} aria-label={`${project.active ? "Deactivate" : "Activate"} ${project.title}`}>
-                    {project.active ? "Deactivate" : "Activate"}
-                  </Button>
-                  <Button variant="quiet" size="sm" className={s.removeBtn} onClick={() => setRemoving(project)} aria-label={`Delete ${project.title}`}>
-                    Delete
-                  </Button>
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
-      </LoadState>
-
-      <Dialog
-        open={!!editing}
-        onClose={() => setEditing(null)}
-        title={editing?.mode === "edit" ? `Edit ${editing.project.title}` : "Add a project"}
-      >
-        {editing && (
-          <ProjectForm
-            project={editing.mode === "edit" ? editing.project : null}
-            onDone={(message) => {
-              if (message) show(message);
-              setEditing(null);
-            }}
-          />
-        )}
-      </Dialog>
+      <Cards>
+        <NoteCard />
+        <Card title="Gallery photos" lede="Switch a photo off to hide it from the gallery without deleting it.">
+          <LoadState isPending={isPending} error={error} onRetry={refetch}>
+            {projects.length === 0 && open !== "new" ? (
+              <EmptyState title="No projects yet" text="Add a photo of a finished job to start your gallery." action={addButton} />
+            ) : (
+              <RowList>
+                {open === "new" && (
+                  <ListRow title="New project" open editorId="project-new" actions={null}>
+                    <ProjectForm project={null} onDirtyChange={setOpenDirty} onDone={done} onCancel={() => openRow(null)} />
+                  </ListRow>
+                )}
+                {projects.map((project) => {
+                  const isOpen = open === project.id;
+                  const id = `project-${project.id}`;
+                  return (
+                    <ListRow
+                      key={project.id}
+                      thumb={project.photo.url}
+                      title={project.title}
+                      text={project.category}
+                      muted={!project.active}
+                      badges={!project.active && <RowBadge>Hidden</RowBadge>}
+                      open={isOpen}
+                      editorId={id}
+                      actions={
+                        <>
+                          <Switch
+                            checked={project.active}
+                            disabled={toggleProject.isPending}
+                            onChange={() => toggle(project)}
+                            label={`Show ${project.title} in the gallery`}
+                          />
+                          <Button
+                            variant="quiet"
+                            size="sm"
+                            aria-expanded={isOpen}
+                            aria-controls={id}
+                            aria-label={`${isOpen ? "Close" : "Edit"} ${project.title}`}
+                            onClick={() => openRow(isOpen ? null : project.id)}
+                          >
+                            {isOpen ? "Close" : "Edit"}
+                          </Button>
+                        </>
+                      }
+                    >
+                      <ProjectForm
+                        project={project}
+                        onDirtyChange={setOpenDirty}
+                        onDone={done}
+                        onCancel={() => openRow(null)}
+                        onDelete={() => setRemoving(project)}
+                      />
+                    </ListRow>
+                  );
+                })}
+              </RowList>
+            )}
+          </LoadState>
+        </Card>
+      </Cards>
 
       <Dialog open={!!removing} onClose={() => setRemoving(null)} title="Delete this project?">
         {removing && (
           <ConfirmDelete
             project={removing}
             onDone={(message) => {
-              if (message) show(message);
+              if (message) {
+                show(message);
+                setOpenDirty(false);
+                setOpen(null);
+              }
               setRemoving(null);
             }}
           />
@@ -124,7 +173,19 @@ export function ProjectsPage() {
 
 type Errors = Partial<Record<"title" | "photo", string>>;
 
-function ProjectForm({ project, onDone }: { project: Project | null; onDone: (message?: string) => void }) {
+function ProjectForm({
+  project,
+  onDirtyChange,
+  onDone,
+  onCancel,
+  onDelete,
+}: {
+  project: Project | null;
+  onDirtyChange: (dirty: boolean) => void;
+  onDone: (message: string) => void;
+  onCancel: () => void;
+  onDelete?: () => void;
+}) {
   const { services } = useServices();
   const categories = services.map((sv) => sv.name);
   const create = useCreateProject();
@@ -135,7 +196,14 @@ function ProjectForm({ project, onDone }: { project: Project | null; onDone: (me
   const [category, setCategory] = useState(project?.category ?? categories[0] ?? "");
   const [photo, setPhoto] = useState<Photo | null>(project?.photo ?? null);
   const [errors, setErrors] = useState<Errors>({});
+  const { formRef, scrollToError } = useScrollToError();
   const clear = (key: keyof Errors) => setErrors((e) => ({ ...e, [key]: undefined }));
+
+  const dirty = project
+    ? title !== project.title || category !== project.category || JSON.stringify(photo) !== JSON.stringify(project.photo)
+    : !!(title || photo);
+  useEffect(() => onDirtyChange(dirty), [dirty, onDirtyChange]);
+  const leaveDialog = useLeaveWarning(dirty && !save.isPending);
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
@@ -143,49 +211,75 @@ function ProjectForm({ project, onDone }: { project: Project | null; onDone: (me
     if (!photo) next.photo = "Choose a photo of the job.";
     if (!title.trim()) next.title = "Give the project a short title, e.g. “Deck rebuild”.";
     setErrors(next);
-    if (!photo || Object.keys(next).length) return;
+    if (!photo || Object.keys(next).length) return scrollToError();
 
-    const input = { title: title.trim(), category: category || categories[0], photo };
-    if (project) update.mutate({ id: project.id, input }, { onSuccess: () => onDone(`Saved. “${input.title}” is updated on the website.`) });
-    else create.mutate(input, { onSuccess: () => onDone(`Project added. “${input.title}” is now in the gallery.`) });
+    const input = {
+      title: title.trim(),
+      category: category || categories[0],
+      photo,
+    };
+    if (project)
+      update.mutate(
+        { id: project.id, input },
+        {
+          onSuccess: () => onDone(`Saved. “${input.title}” is updated on the website.`),
+        },
+      );
+    else
+      create.mutate(input, {
+        onSuccess: () => onDone(`Project added. “${input.title}” is now in the gallery.`),
+      });
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className={s.dialogBody}>
-      <PhotoField
-        label="Photo"
-        purpose="project"
-        photo={photo}
-        onChange={(next) => {
-          setPhoto(next);
-          clear("photo");
-        }}
-      />
-      {errors.photo && <p className={s.saveError}>{errors.photo}</p>}
-      <TextField label="Title" value={title} maxLength={60} error={errors.title} onChange={(e) => {
-          setTitle(e.target.value);
-          clear("title");
-        }} />
-      <SelectField
-        label="Service"
-        hint="Used by the gallery’s filter buttons."
-        options={categories.length ? categories : [category]}
-        value={category}
-        onChange={(e) => setCategory(e.target.value)}
-      />
-      {save.error && (
-        <p className={s.saveError} role="alert">
-          Not saved. {save.error.message}
-        </p>
-      )}
-      <div className={s.dialogActions}>
-        <Button variant="quiet" onClick={() => onDone()}>
-          Cancel
-        </Button>
-        <Button type="submit" disabled={save.isPending}>
-          {save.isPending ? "Saving…" : project ? "Save project" : "Add project"}
-        </Button>
-      </div>
+    <form ref={formRef} onSubmit={handleSubmit} noValidate>
+      {leaveDialog}
+      <EditorColumns
+        aside={
+          <>
+            <PhotoField
+              label="Photo"
+              purpose="project"
+              photo={photo}
+              onChange={(next) => {
+                setPhoto(next);
+                clear("photo");
+              }}
+            />
+            {errors.photo && <FieldError>{errors.photo}</FieldError>}
+          </>
+        }
+      >
+        <TextField
+          label="Title"
+          autoFocus
+          value={title}
+          maxLength={60}
+          error={errors.title}
+          onChange={(e) => {
+            setTitle(e.target.value);
+            clear("title");
+          }}
+        />
+        <SelectField
+          label="Service"
+          hint="Used by the gallery’s filter buttons."
+          options={categories.length ? categories : [category]}
+          value={category}
+          onChange={(e) => setCategory(e.target.value)}
+        />
+        {save.error && <SaveError message={save.error.message} />}
+        <RowEditorActions
+          onDelete={onDelete}
+          deleteLabel="Delete project"
+          note={project ? `Saved ${formatSaved(project.updatedAt)}` : undefined}
+        >
+          <SaveButton dirty={dirty} pending={save.isPending} label={project ? "Save project" : "Add project"} />
+          <Button variant="quiet" onClick={onCancel}>
+            Cancel
+          </Button>
+        </RowEditorActions>
+      </EditorColumns>
     </form>
   );
 }
@@ -194,10 +288,7 @@ function ConfirmDelete({ project, onDone }: { project: Project; onDone: (message
   const remove = useDeleteProject();
   return (
     <div className={s.dialogBody}>
-      <p>
-        “{project.title}” will be removed from your project gallery. This can’t be undone, but you can add the photo
-        again later.
-      </p>
+      <p>“{project.title}” will be removed from your project gallery. This can’t be undone, but you can add the photo again later.</p>
       {remove.error && (
         <p className={s.saveError} role="alert">
           Not deleted. {remove.error.message}
@@ -207,7 +298,15 @@ function ConfirmDelete({ project, onDone }: { project: Project; onDone: (message
         <Button variant="quiet" onClick={() => onDone()}>
           Keep it
         </Button>
-        <Button variant="danger" disabled={remove.isPending} onClick={() => remove.mutate(project.id, { onSuccess: () => onDone(`“${project.title}” was deleted.`) })}>
+        <Button
+          variant="danger"
+          disabled={remove.isPending}
+          onClick={() =>
+            remove.mutate(project.id, {
+              onSuccess: () => onDone(`“${project.title}” was deleted.`),
+            })
+          }
+        >
           {remove.isPending ? "Deleting…" : "Delete project"}
         </Button>
       </div>
@@ -216,22 +315,17 @@ function ConfirmDelete({ project, onDone }: { project: Project; onDone: (message
 }
 
 /** The note above the gallery. Matters once real job photos replace the sample ones. */
-function NotePanel() {
+function NoteCard() {
   const { note, isPending, error, refetch } = useGalleryNote();
   return (
-    <section className={`${s.panel} ${s.notePanel}`} aria-labelledby="note-title">
-      <h2 id="note-title" className={s.panelTitle}>
-        Note above the gallery
-      </h2>
-      <p className={s.panelLede}>
-        Right now it says the photos are samples. Change or remove it once the gallery shows your own jobs.
-      </p>
-      <div className={s.panelBody}>
-        <LoadState isPending={isPending} error={error} onRetry={refetch}>
-          {note && <NoteForm note={note} />}
-        </LoadState>
-      </div>
-    </section>
+    <Card
+      title="Note above the gallery"
+      lede="Right now it says the photos are samples. Change or remove it once the gallery shows your own jobs."
+    >
+      <LoadState isPending={isPending} error={error} onRetry={refetch}>
+        {note && <NoteForm note={note} />}
+      </LoadState>
+    </Card>
   );
 }
 
@@ -239,49 +333,46 @@ function NoteForm({ note }: { note: GalleryNote }) {
   const update = useUpdateGalleryNote();
   const [text, setText] = useState(note.text);
   const dirty = text.trim() !== note.text;
+  const leaveDialog = useLeaveWarning(dirty && !update.isPending);
 
   const save = (value: string) => update.mutate(value.trim(), { onSuccess: (saved) => setText(saved.text) });
+
+  const status = update.isPending
+    ? "Saving…"
+    : update.error
+      ? `Couldn’t save. ${update.error.message}`
+      : dirty
+        ? "Unsaved changes"
+        : note.text
+          ? `Saved ${formatSaved(note.updatedAt)}`
+          : "No note is shown on the website.";
 
   return (
     <form
       noValidate
-      className={s.noteForm}
       onSubmit={(e: FormEvent) => {
         e.preventDefault();
         save(text);
       }}
     >
-      <TextArea
-        label="Note"
-        rows={3}
-        maxLength={240}
-        value={text}
-        hint="Leave it empty to show no note."
-        onChange={(e) => setText(e.target.value)}
-      />
-      <div className={s.inlineSave}>
-        <Button type="submit" disabled={!dirty || update.isPending}>
-          {update.isPending ? "Saving…" : "Save note"}
-        </Button>
-        {note.text && (
-          <Button variant="quiet" disabled={update.isPending} onClick={() => save("")}>
-            Remove note
-          </Button>
-        )}
-        <p className={update.error ? s.saveError : update.isSuccess && !dirty ? s.saveOk : s.saveNote} role="status" aria-live="polite">
-          {update.error
-            ? `Not saved. ${update.error.message}`
-            : dirty
-              ? "You have changes that aren’t saved."
-              : update.isSuccess
-                ? note.text
-                  ? "✓ Saved. The note is on the website now."
-                  : "✓ Saved. The note is removed from the website."
-              : note.text
-                ? `Last saved ${formatWhen(note.updatedAt)}.`
-                : "No note is shown on the website."}
-        </p>
-      </div>
+      {leaveDialog}
+      <Stack>
+        <AutoTextArea
+          label="Note"
+          maxLength={240}
+          value={text}
+          hint="Leave it empty to show no note."
+          onChange={(e) => setText(e.target.value)}
+        />
+        <RowEditorActions note={status}>
+          <SaveButton dirty={dirty} pending={update.isPending} label="Save note" />
+          {note.text && (
+            <Button variant="quiet" disabled={update.isPending} onClick={() => save("")}>
+              Remove note
+            </Button>
+          )}
+        </RowEditorActions>
+      </Stack>
     </form>
   );
 }

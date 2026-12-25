@@ -16,9 +16,10 @@ import {
   Switch,
   ViewPageLink,
   useLeaveWarning,
+  formatSaved,
   useScrollToError,
 } from "./kit";
-import { AutoTextArea, EmptyState, LoadState, Notice, PageHeader, PhotoField, formatWhen, useNotice } from "./parts";
+import { AutoTextArea, EmptyState, LoadState, Notice, PageHeader, PhotoField, useNotice } from "./parts";
 
 /** Which row is open: a service's id, or "new" for the one being added. */
 type Open = string | "new" | null;
@@ -217,7 +218,7 @@ function ServiceForm({
           onChange={(e) => { setShort(e.target.value); clear("short"); }}
         />
         {save.error && <SaveError message={save.error.message} />}
-        <RowEditorActions onDelete={onDelete} deleteLabel="Delete service" note={service ? `Last saved ${formatWhen(service.updatedAt)}` : undefined}>
+        <RowEditorActions onDelete={onDelete} deleteLabel="Delete service" note={service ? `Saved ${formatSaved(service.updatedAt)}` : undefined}>
           <SaveButton dirty={dirty} pending={save.isPending} label={service ? "Save service" : "Add service"} />
           <Button variant="quiet" onClick={onCancel}>
             Cancel

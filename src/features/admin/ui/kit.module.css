@@ -464,3 +464,8 @@
   color: var(--text-muted);
   font-size: var(--fs-sm);
 }
+
+.stack {
+  display: grid;
+  gap: var(--sp-4);
+}

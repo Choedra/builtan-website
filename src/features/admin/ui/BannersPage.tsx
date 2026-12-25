@@ -5,8 +5,8 @@ import { PageHero } from "@/components/PageHero";
 import { Button, TextField } from "@/features/shared/components/Fields";
 import { usePageBanners, useUpdatePageBanner } from "../hooks/usePageBanners";
 import type { BannerPage, PageBanner, Photo } from "../types/content";
-import { EditorColumns, ListRow, PreviewPanel, RowEditorActions, RowList, SaveButton, SaveError, useLeaveWarning, useScrollToError } from "./kit";
-import { LoadState, Notice, PageHeader, PhotoField, formatWhen, useNotice } from "./parts";
+import { EditorColumns, ListRow, PreviewPanel, RowEditorActions, RowList, SaveButton, SaveError, formatSaved, useLeaveWarning, useScrollToError } from "./kit";
+import { LoadState, Notice, PageHeader, PhotoField, useNotice } from "./parts";
 
 export function BannersPage() {
   const { banners, isPending, error, refetch } = usePageBanners();
@@ -130,7 +130,7 @@ function BannerForm({
           }}
         />
         {update.error && <SaveError message={update.error.message} />}
-        <RowEditorActions note={`Last saved ${formatWhen(banner.updatedAt)}`}>
+        <RowEditorActions note={`Saved ${formatSaved(banner.updatedAt)}`}>
           <SaveButton dirty={dirty} pending={update.isPending} label="Save banner" />
           <Button variant="quiet" onClick={onCancel}>
             Cancel

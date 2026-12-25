@@ -462,3 +462,8 @@ export function FieldPair({ children }: { children: ReactNode }) {
 export function EmptyNote({ children }: { children: ReactNode }) {
   return <p className={k.emptyNote}>{children}</p>;
 }
+
+/** Fields and buttons stacked with the standard gap, for a small form inside a card. */
+export function Stack({ children }: { children: ReactNode }) {
+  return <div className={k.stack}>{children}</div>;
+}
