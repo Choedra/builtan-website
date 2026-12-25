@@ -12,7 +12,7 @@ export function SettingsPage() {
 
   return (
     <>
-      <PageHeader title="Settings" />
+      <PageHeader title="Settings" lede="The parts of the website you can change, and your own account." />
       <Cards>
         <SettingsSection title="Website" help="What people see on builtan.com.au.">
           <LinkRows

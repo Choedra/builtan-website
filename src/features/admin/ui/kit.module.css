@@ -575,6 +575,16 @@
   white-space: nowrap;
 }
 
+/* Cells stay on one line; mark the one long column with data-wrap. */
+.table td {
+  white-space: nowrap;
+}
+
+.table td[data-wrap] {
+  min-width: 240px;
+  white-space: normal;
+}
+
 .table tr:last-child td {
   border-bottom: 0;
 }

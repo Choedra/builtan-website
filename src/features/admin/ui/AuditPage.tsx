@@ -78,7 +78,7 @@ export function AuditPage() {
                           {e.userEmail ?? "Not signed in"}
                           {e.userRole && <CellNote>{e.userRole}</CellNote>}
                         </td>
-                        <td>
+                        <td data-wrap>
                           <strong title={e.action}>{actionLabel(e.action)}</strong>
                           <CellNote>
                             {[e.entityType && `${e.entityType}${e.entityId ? ` ${e.entityId}` : ""}`, e.method && e.path && `${e.method} ${e.path}`, e.status]

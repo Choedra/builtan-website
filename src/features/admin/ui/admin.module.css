@@ -362,7 +362,7 @@
   display: grid;
   align-content: start;
   gap: var(--sp-1);
-  padding: var(--sp-5);
+  padding: var(--sp-6);
 }
 
 .metric dd {
@@ -453,11 +453,12 @@
   align-items: baseline;
   justify-content: space-between;
   gap: var(--sp-4);
-  padding: var(--sp-5) var(--sp-5) 0;
+  padding: var(--sp-6) var(--sp-6) 0;
 }
 
 .cardTitle {
-  font-size: var(--fs-md);
+  font-size: var(--fs-base);
+  line-height: 1.4;
 }
 
 .cardSub {
@@ -482,7 +483,7 @@
 }
 
 .cardBody {
-  padding: var(--sp-4) var(--sp-5) var(--sp-5);
+  padding: var(--sp-4) var(--sp-6) var(--sp-6);
 }
 
 .cardEmpty {
@@ -557,8 +558,8 @@
   grid-template-columns: minmax(0, 1fr) auto auto;
   gap: var(--sp-4);
   align-items: center;
-  margin: 0 calc(var(--sp-5) * -1);
-  padding: var(--sp-3) var(--sp-5);
+  margin: 0 calc(var(--sp-6) * -1);
+  padding: var(--sp-3) var(--sp-6);
   border-top: 1px solid var(--border);
   transition: background-color var(--dur) var(--ease);
 }
