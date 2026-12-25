@@ -40,23 +40,23 @@
 }
 
 .compact {
-  gap: 10px;
+  gap: 8px;
 }
 
 .compact .mark {
-  width: 34px;
-  height: 46px;
+  width: 24px;
+  height: 32px;
 }
 
 .compact .name {
-  font-size: 19px;
+  font-size: 15px;
   white-space: nowrap;
 }
 
 .compact .sub {
   margin-bottom: 0;
-  font-size: 8.5px;
-  letter-spacing: 1.1px;
+  font-size: 6.75px;
+  letter-spacing: 0.9px;
   white-space: nowrap;
 }
 
