@@ -42,6 +42,12 @@ a.line:hover {
   color: #d3d8d4;
 }
 
+.row.stacked {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 24px;
+}
+
 @media (max-width: 760px) {
   .row {
     flex-direction: column;
