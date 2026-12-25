@@ -404,6 +404,13 @@
     grid-row: 2;
     grid-column: 1 / -1;
   }
+
+  /* Three or more actions (e.g. a staff row) get their own line so the name stays readable. */
+  .rowActions:has(> :nth-child(3)) {
+    grid-row: 3;
+    grid-column: 1 / -1;
+    flex-wrap: wrap;
+  }
 }
 
 .fieldList {
@@ -666,6 +673,12 @@
 .linkButton {
   justify-self: start;
   text-decoration: none;
+}
+
+@media (max-width: 640px) {
+  .rowMain.linkRow {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
 }
 
 @media (max-width: 900px) {

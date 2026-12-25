@@ -234,40 +234,42 @@ function ProjectForm({
   return (
     <form ref={formRef} onSubmit={handleSubmit} noValidate>
       {leaveDialog}
-      <EditorColumns
-        aside={
-          <>
-            <PhotoField
-              label="Photo"
-              purpose="project"
-              photo={photo}
-              onChange={(next) => {
-                setPhoto(next);
-                clear("photo");
-              }}
-            />
-            {errors.photo && <FieldError>{errors.photo}</FieldError>}
-          </>
-        }
-      >
-        <TextField
-          label="Title"
-          autoFocus
-          value={title}
-          maxLength={60}
-          error={errors.title}
-          onChange={(e) => {
-            setTitle(e.target.value);
-            clear("title");
-          }}
-        />
-        <SelectField
-          label="Service"
-          hint="Used by the gallery’s filter buttons."
-          options={categories.length ? categories : [category]}
-          value={category}
-          onChange={(e) => setCategory(e.target.value)}
-        />
+      <Stack>
+        <EditorColumns
+          aside={
+            <>
+              <PhotoField
+                label="Photo"
+                purpose="project"
+                photo={photo}
+                onChange={(next) => {
+                  setPhoto(next);
+                  clear("photo");
+                }}
+              />
+              {errors.photo && <FieldError>{errors.photo}</FieldError>}
+            </>
+          }
+        >
+          <TextField
+            label="Title"
+            autoFocus
+            value={title}
+            maxLength={60}
+            error={errors.title}
+            onChange={(e) => {
+              setTitle(e.target.value);
+              clear("title");
+            }}
+          />
+          <SelectField
+            label="Service"
+            hint="Used by the gallery’s filter buttons."
+            options={categories.length ? categories : [category]}
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+          />
+        </EditorColumns>
         {save.error && <SaveError message={save.error.message} />}
         <RowEditorActions
           onDelete={onDelete}
@@ -279,7 +281,7 @@ function ProjectForm({
             Cancel
           </Button>
         </RowEditorActions>
-      </EditorColumns>
+      </Stack>
     </form>
   );
 }
@@ -357,21 +359,21 @@ function NoteForm({ note }: { note: GalleryNote }) {
     >
       {leaveDialog}
       <Stack>
-        <AutoTextArea
-          label="Note"
-          maxLength={240}
-          value={text}
-          hint="Leave it empty to show no note."
-          onChange={(e) => setText(e.target.value)}
-        />
-        <RowEditorActions note={status}>
-          <SaveButton dirty={dirty} pending={update.isPending} label="Save note" />
-          {note.text && (
-            <Button variant="quiet" disabled={update.isPending} onClick={() => save("")}>
-              Remove note
-            </Button>
-          )}
-        </RowEditorActions>
+          <AutoTextArea
+            label="Note"
+            maxLength={240}
+            value={text}
+            hint="Leave it empty to show no note."
+            onChange={(e) => setText(e.target.value)}
+          />
+          <RowEditorActions note={status}>
+            <SaveButton dirty={dirty} pending={update.isPending} label="Save note" />
+            {note.text && (
+              <Button variant="quiet" disabled={update.isPending} onClick={() => save("")}>
+                Remove note
+              </Button>
+            )}
+          </RowEditorActions>
       </Stack>
     </form>
   );

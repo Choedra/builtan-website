@@ -5,7 +5,7 @@ import { PageHero } from "@/components/PageHero";
 import { Button, TextField } from "@/features/shared/components/Fields";
 import { usePageBanners, useUpdatePageBanner } from "../hooks/usePageBanners";
 import type { BannerPage, PageBanner, Photo } from "../types/content";
-import { EditorColumns, ListRow, PreviewPanel, RowEditorActions, RowList, SaveButton, SaveError, formatSaved, useLeaveWarning, useScrollToError } from "./kit";
+import { EditorColumns, ListRow, PreviewPanel, RowEditorActions, RowList, SaveButton, SaveError, Stack, formatSaved, useLeaveWarning, useScrollToError } from "./kit";
 import { LoadState, Notice, PageHeader, PhotoField, useNotice } from "./parts";
 
 export function BannersPage() {
@@ -103,32 +103,34 @@ function BannerForm({
   return (
     <form ref={formRef} onSubmit={handleSubmit} noValidate>
       {leaveDialog}
-      <EditorColumns
-        aside={
-          <PreviewPanel siteWidth={760}>
-            <PageHero title={banner.pageName} lede={lede} image={photo} />
-          </PreviewPanel>
-        }
-      >
-        <PhotoField
-          label="Banner photo"
-          purpose="banner"
-          shape="wide"
-          describe={false}
-          hint="A wide landscape photo works best. The title sits over its left side."
-          photo={photo}
-          onChange={setPhoto}
-        />
-        <TextField
-          label="Line under the title"
-          value={lede}
-          maxLength={120}
-          error={error}
-          onChange={(e) => {
-            setLede(e.target.value);
-            setError("");
-          }}
-        />
+      <Stack>
+        <EditorColumns
+          aside={
+            <PreviewPanel siteWidth={760}>
+              <PageHero title={banner.pageName} lede={lede} image={photo} />
+            </PreviewPanel>
+          }
+        >
+          <PhotoField
+            label="Banner photo"
+            purpose="banner"
+            shape="wide"
+            describe={false}
+            hint="A wide landscape photo works best. The title sits over its left side."
+            photo={photo}
+            onChange={setPhoto}
+          />
+          <TextField
+            label="Line under the title"
+            value={lede}
+            maxLength={120}
+            error={error}
+            onChange={(e) => {
+              setLede(e.target.value);
+              setError("");
+            }}
+          />
+        </EditorColumns>
         {update.error && <SaveError message={update.error.message} />}
         <RowEditorActions note={`Saved ${formatSaved(banner.updatedAt)}`}>
           <SaveButton dirty={dirty} pending={update.isPending} label="Save banner" />
@@ -136,7 +138,7 @@ function BannerForm({
             Cancel
           </Button>
         </RowEditorActions>
-      </EditorColumns>
+      </Stack>
     </form>
   );
 }

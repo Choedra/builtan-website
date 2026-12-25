@@ -13,6 +13,7 @@ import {
   RowList,
   SaveButton,
   SaveError,
+  Stack,
   Switch,
   ViewPageLink,
   useLeaveWarning,
@@ -199,24 +200,26 @@ function ServiceForm({
   return (
     <form ref={formRef} onSubmit={handleSubmit} noValidate>
       {leaveDialog}
-      <EditorColumns
-        aside={
-          <>
-            <PhotoField label="Photo" purpose="service" photo={photo} onChange={(p) => { setPhoto(p); clear("photo"); }} />
-            {errors.photo && <FieldError>{errors.photo}</FieldError>}
-          </>
-        }
-      >
-        <TextField label="Service name" autoFocus value={name} maxLength={40} error={errors.name} onChange={(e) => { setName(e.target.value); clear("name"); }} />
-        <AutoTextArea label="Description" value={text} maxLength={200} error={errors.text} onChange={(e) => { setText(e.target.value); clear("text"); }} />
-        <TextField
-          label="Short name"
-          hint={`Shown on the button “Get a quote for ${short || "…"}”.`}
-          value={short}
-          maxLength={30}
-          error={errors.short}
-          onChange={(e) => { setShort(e.target.value); clear("short"); }}
-        />
+      <Stack>
+        <EditorColumns
+          aside={
+            <>
+              <PhotoField label="Photo" purpose="service" photo={photo} onChange={(p) => { setPhoto(p); clear("photo"); }} />
+              {errors.photo && <FieldError>{errors.photo}</FieldError>}
+            </>
+          }
+        >
+          <TextField label="Service name" autoFocus value={name} maxLength={40} error={errors.name} onChange={(e) => { setName(e.target.value); clear("name"); }} />
+          <AutoTextArea label="Description" value={text} maxLength={200} error={errors.text} onChange={(e) => { setText(e.target.value); clear("text"); }} />
+          <TextField
+            label="Short name"
+            hint={`Shown on the button “Get a quote for ${short || "…"}”.`}
+            value={short}
+            maxLength={30}
+            error={errors.short}
+            onChange={(e) => { setShort(e.target.value); clear("short"); }}
+          />
+        </EditorColumns>
         {save.error && <SaveError message={save.error.message} />}
         <RowEditorActions onDelete={onDelete} deleteLabel="Delete service" note={service ? `Saved ${formatSaved(service.updatedAt)}` : undefined}>
           <SaveButton dirty={dirty} pending={save.isPending} label={service ? "Save service" : "Add service"} />
@@ -224,7 +227,7 @@ function ServiceForm({
             Cancel
           </Button>
         </RowEditorActions>
-      </EditorColumns>
+      </Stack>
     </form>
   );
 }
