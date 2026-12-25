@@ -411,9 +411,18 @@
 
 /* ---------- Editing inside a list row ---------- */
 
-.rowForm {
+/* Two short fields side by side (e.g. a value's title and sentence); stacks on phones. */
+.fieldPair {
   display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
   gap: var(--sp-4);
+  align-items: start;
+}
+
+@media (max-width: 640px) {
+  .fieldPair {
+    grid-template-columns: 1fr;
+  }
 }
 
 .rowFormActions {
@@ -449,4 +458,9 @@
   color: var(--danger);
   font-size: var(--fs-sm);
   font-weight: var(--fw-medium);
+}
+
+.emptyNote {
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
 }

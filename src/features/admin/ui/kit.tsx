@@ -452,3 +452,13 @@ export function FieldError({ children }: { children: ReactNode }) {
     </p>
   );
 }
+
+/** Two short fields side by side, the second twice as wide. Stacks on phones. */
+export function FieldPair({ children }: { children: ReactNode }) {
+  return <div className={k.fieldPair}>{children}</div>;
+}
+
+/** A short note in a card, such as "No values yet". */
+export function EmptyNote({ children }: { children: ReactNode }) {
+  return <p className={k.emptyNote}>{children}</p>;
+}

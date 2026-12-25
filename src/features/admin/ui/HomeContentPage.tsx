@@ -7,6 +7,8 @@ import type { HomeContent, HomeValue, UpdateHomeContentInput } from "../types/co
 import {
   Cards,
   EditorCard,
+  EmptyNote,
+  FieldError,
   FieldList,
   ListRow,
   RowBadge,
@@ -175,14 +177,10 @@ function HomeForm({ home }: { home: HomeContent }) {
               </Button>
             }
           >
-            {errors.values && (
-              <p className="visually-hidden" data-error tabIndex={-1}>
-                {errors.values}
-              </p>
-            )}
+            {errors.values && <FieldError>{errors.values}</FieldError>}
             <Notice notice={notice} onDismiss={clear} />
             {draft.values.length === 0 ? (
-              <p>No points yet. Use “Add point” to write the first one.</p>
+              <EmptyNote>No points yet. Use “Add point” to write the first one.</EmptyNote>
             ) : (
               <RowList>
                 {draft.values.map((point, i) => {

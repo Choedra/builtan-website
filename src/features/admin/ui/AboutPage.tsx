@@ -1,11 +1,26 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { useId, useState, type FormEvent } from "react";
 import { Button, TextField } from "@/features/shared/components/Fields";
 import { useAboutContent, useUpdateAboutContent } from "../hooks/useAboutContent";
 import type { AboutContent, AboutValue, UpdateAboutContentInput } from "../types/content";
-import { AutoTextArea, LoadState, Notice, PageHeader, Panel, PhotoField, Switch, TopBarSave, useNotice } from "./parts";
-import s from "./admin.module.css";
+import {
+  Card,
+  Cards,
+  EditorCard,
+  EmptyNote,
+  FieldError,
+  FieldPair,
+  ListRow,
+  RowBadge,
+  RowEditorActions,
+  RowList,
+  SaveControls,
+  SaveError,
+  Switch,
+  useScrollToError,
+} from "./kit";
+import { AutoTextArea, LoadState, Notice, PageHeader, PhotoField, useNotice } from "./parts";
 
 type Draft = Required<UpdateAboutContentInput>;
 type Errors = Partial<Record<"intro" | "focus" | "values", string>>;
@@ -25,11 +40,7 @@ export function AboutPage() {
 
   return (
     <>
-      <PageHeader
-        inWebsiteSettings
-        title="About page"
-        lede="The story beside “Your Trusted Home Partner” and your values."
-      />
+      <PageHeader inWebsiteSettings title="About page" lede="The story beside “Your Trusted Home Partner” and your values." />
       <LoadState isPending={isPending} error={error} onRetry={refetch}>
         {about && <AboutForm about={about} />}
       </LoadState>
@@ -39,7 +50,6 @@ export function AboutPage() {
 
 function AboutForm({ about }: { about: AboutContent }) {
   const formId = useId();
-  const formRef = useRef<HTMLFormElement>(null);
   const update = useUpdateAboutContent();
   const { notice, show, clear } = useNotice();
   const [draft, setDraft] = useState<Draft>(() => toDraft(about));
@@ -47,20 +57,9 @@ function AboutForm({ about }: { about: AboutContent }) {
   const [valueErrors, setValueErrors] = useState<ValueErrors>({});
   /** The one value row that's open for editing. */
   const [open, setOpen] = useState<number | null>(null);
-  /** Bumped after a save stops on errors, so the first one is scrolled into view once the page shows it. */
-  const [errorTick, setErrorTick] = useState(0);
+  const { formRef, scrollToError } = useScrollToError();
   const dirty = JSON.stringify(draft) !== JSON.stringify(toDraft(about));
   const invalid = Object.values(errors).some(Boolean) || Object.keys(valueErrors).length > 0;
-
-  useEffect(() => {
-    if (!errorTick) return;
-    const target =
-      formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]') ?? formRef.current?.querySelector<HTMLElement>("[data-error]");
-    if (!target) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    target.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
-    target.focus({ preventScroll: true });
-  }, [errorTick]);
 
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) => {
     setDraft((d) => ({ ...d, [key]: value }));
@@ -101,6 +100,7 @@ function AboutForm({ about }: { about: AboutContent }) {
     setErrors({});
     setValueErrors({});
     setOpen(null);
+    update.reset();
   }
 
   function handleSubmit(event: FormEvent) {
@@ -123,8 +123,7 @@ function AboutForm({ about }: { about: AboutContent }) {
     if (Object.keys(next).length || firstBadValue !== undefined) {
       // Paragraph errors come first on the page; otherwise open the first value that needs fixing.
       if (!next.intro && !next.focus && firstBadValue !== undefined) setOpen(firstBadValue);
-      setErrorTick((t) => t + 1);
-      return;
+      return scrollToError();
     }
 
     update.mutate(draft, {
@@ -136,139 +135,96 @@ function AboutForm({ about }: { about: AboutContent }) {
   }
 
   return (
-    <form id={formId} ref={formRef} onSubmit={handleSubmit} noValidate className={s.stack}>
-      <TopBarSave
+    <form id={formId} ref={formRef} onSubmit={handleSubmit} noValidate>
+      <SaveControls
         formId={formId}
         dirty={dirty}
         pending={update.isPending}
-        error={update.error}
-        invalid={invalid}
-        saved={update.isSuccess}
+        failed={!!update.error || invalid}
         savedAt={about.updatedAt}
+        viewHref="/about"
         onDiscard={discard}
       />
+      <Cards>
+        {update.error && <SaveError message={update.error.message} />}
 
-      {update.error && (
-        <p className={s.problem} role="alert">
-          Not saved. {update.error.message}
-        </p>
-      )}
+        <EditorCard
+          title="Your Trusted Home Partner"
+          lede="The heading stays the same. Change the photo and the two paragraphs."
+          aside={<PhotoField label="Photo" purpose="about" photo={draft.photo} onChange={(photo) => set("photo", photo)} />}
+        >
+          <AutoTextArea label="First paragraph" value={draft.intro} error={errors.intro} onChange={(e) => set("intro", e.target.value)} />
+          <AutoTextArea label="Second paragraph" value={draft.focus} error={errors.focus} onChange={(e) => set("focus", e.target.value)} />
+        </EditorCard>
 
-      <Panel title="Your Trusted Home Partner" lede="The heading stays the same. Change the photo and the two paragraphs.">
-        <div className={s.aboutGrid}>
-          <div className={s.aboutText}>
-            <AutoTextArea label="First paragraph" value={draft.intro} error={errors.intro} onChange={(e) => set("intro", e.target.value)} />
-            <AutoTextArea label="Second paragraph" value={draft.focus} error={errors.focus} onChange={(e) => set("focus", e.target.value)} />
-          </div>
-          <PhotoField
-            label="Photo"
-            purpose="about"
-            photo={draft.photo}
-            describeHint="Read aloud to people using screen readers."
-            onChange={(photo) => set("photo", photo)}
-          />
-        </div>
-      </Panel>
-
-      <Panel
-        title="Our Values"
-        lede="Each value has a short title and one sentence. Switch one off to hide it without losing it."
-        action={
-          <Button variant="quiet" size="sm" disabled={draft.values.length >= MAX_VALUES} onClick={addValue}>
-            Add value
-          </Button>
-        }
-      >
-        {errors.values && (
-          <p className={s.saveError} data-error tabIndex={-1}>
-            {errors.values}
-          </p>
-        )}
-        <Notice notice={notice} onDismiss={clear} />
-        {draft.values.length === 0 ? (
-          <p className={s.saveNote}>No values yet. Use “Add value” to write the first one.</p>
-        ) : (
-          <ul className={s.valueList}>
-            {draft.values.map((value, i) => (
-              <ValueItem
-                key={i}
-                id={`${formId}-value-${i}`}
-                value={value}
-                errors={valueErrors[i]}
-                isOpen={open === i}
-                onToggleOpen={() => setOpen(open === i ? null : i)}
-                onChange={(patch) => setValue(i, patch)}
-                onRemove={() => removeValue(i)}
-              />
-            ))}
-          </ul>
-        )}
-      </Panel>
+        <Card
+          title="Our Values"
+          lede="Each value has a short title and one sentence. Switch one off to hide it without losing it."
+          action={
+            <Button variant="quiet" size="sm" disabled={draft.values.length >= MAX_VALUES} onClick={addValue}>
+              Add value
+            </Button>
+          }
+        >
+          {errors.values && <FieldError>{errors.values}</FieldError>}
+          <Notice notice={notice} onDismiss={clear} />
+          {draft.values.length === 0 ? (
+            <EmptyNote>No values yet. Use “Add value” to write the first one.</EmptyNote>
+          ) : (
+            <RowList>
+              {draft.values.map((value, i) => {
+                const id = `${formId}-value-${i}`;
+                const isOpen = open === i;
+                const errs = valueErrors[i];
+                const name = value.title.trim() || "this value";
+                return (
+                  <ListRow
+                    key={i}
+                    title={value.title.trim() || "Untitled value"}
+                    text={value.text.trim() || "No sentence yet"}
+                    muted={!value.active}
+                    badges={
+                      <>
+                        {!value.active && <RowBadge>Hidden</RowBadge>}
+                        {errs && !isOpen && <RowBadge tone="bad">Needs fixing</RowBadge>}
+                      </>
+                    }
+                    open={isOpen}
+                    editorId={id}
+                    actions={
+                      <>
+                        <Switch checked={value.active} onChange={(active) => setValue(i, { active })} label={`Show ${name} on the website`} />
+                        <Button variant="quiet" size="sm" aria-expanded={isOpen} aria-controls={id} onClick={() => setOpen(isOpen ? null : i)}>
+                          {isOpen ? "Close" : "Edit"}
+                        </Button>
+                      </>
+                    }
+                  >
+                    <FieldPair>
+                      <TextField
+                        label="Title"
+                        autoFocus
+                        value={value.title}
+                        maxLength={80}
+                        error={errs?.title}
+                        onChange={(e) => setValue(i, { title: e.target.value })}
+                      />
+                      <AutoTextArea
+                        label="Sentence"
+                        value={value.text}
+                        maxLength={300}
+                        error={errs?.text}
+                        onChange={(e) => setValue(i, { text: e.target.value })}
+                      />
+                    </FieldPair>
+                    <RowEditorActions onDone={() => setOpen(null)} onDelete={() => removeValue(i)} deleteLabel="Delete value" />
+                  </ListRow>
+                );
+              })}
+            </RowList>
+          )}
+        </Card>
+      </Cards>
     </form>
-  );
-}
-
-function ValueItem({
-  id,
-  value,
-  errors,
-  isOpen,
-  onToggleOpen,
-  onChange,
-  onRemove,
-}: {
-  id: string;
-  value: AboutValue;
-  errors?: { title?: string; text?: string };
-  isOpen: boolean;
-  onToggleOpen: () => void;
-  onChange: (patch: Partial<AboutValue>) => void;
-  onRemove: () => void;
-}) {
-  const name = value.title.trim() || "this value";
-  return (
-    <li className={`${s.valueItem} ${value.active ? "" : s.valueHidden} ${isOpen ? s.valueOpen : ""}`}>
-      <div className={s.valueRow2}>
-        <span className={s.valueName}>
-          <span className={s.valueTitle}>{value.title.trim() || "Untitled value"}</span>
-          {!value.active && <span className={`${s.badge} ${s.badgeOff}`}>Hidden</span>}
-          {errors && !isOpen && <span className={`${s.badge} ${s.badgeBad}`}>Needs fixing</span>}
-        </span>
-        <span className={s.valueText}>{value.text.trim() || "No sentence yet"}</span>
-        <Switch checked={value.active} onChange={(active) => onChange({ active })} label={`Show ${name} on the website`} />
-        <Button variant="quiet" size="sm" aria-expanded={isOpen} aria-controls={id} onClick={onToggleOpen}>
-          {isOpen ? "Close" : "Edit"}
-        </Button>
-      </div>
-      {isOpen && (
-        <div id={id} className={s.valueEditor}>
-          <div className={s.valueRow}>
-            <TextField
-              label="Title"
-              autoFocus
-              value={value.title}
-              maxLength={80}
-              error={errors?.title}
-              onChange={(e) => onChange({ title: e.target.value })}
-            />
-            <TextField
-              label="Sentence"
-              value={value.text}
-              maxLength={300}
-              error={errors?.text}
-              onChange={(e) => onChange({ text: e.target.value })}
-            />
-          </div>
-          <div className={s.valueEditorActions}>
-            <Button variant="quiet" size="sm" onClick={onToggleOpen}>
-              Done
-            </Button>
-            <Button variant="quiet" size="sm" className={s.removeBtn} onClick={onRemove}>
-              Delete value
-            </Button>
-          </div>
-        </div>
-      )}
-    </li>
   );
 }
