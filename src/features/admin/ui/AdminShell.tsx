@@ -1,50 +1,48 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Lockup } from "@/components/Lockup";
 import { routes } from "@/config/routes";
 import { USE_MOCK } from "@/lib/api";
 import { useSession } from "@/features/auth/hooks/useSession";
 import { useSignOut } from "@/features/auth/hooks/useSignOut";
+import logo from "../../../../public/bh-logo.png";
+import { useDashboardPref } from "../hooks/useDashboardPref";
+import { DashboardSearch } from "./DashboardSearch";
+import { Icon, type IconName } from "./icons";
+import { currentState, mayOpen, navGroups } from "./nav";
+import { TopBarContext, type TopBarSlots } from "./topbar";
 import s from "./AdminShell.module.css";
 
-type Role = "admin" | "staff" | "client";
-type NavItem = { href: string; label: string; roles: Role[] };
+const THEMES = ["system", "light", "dark"] as const;
+type Theme = (typeof THEMES)[number];
+const themeIcon: Record<Theme, IconName> = { system: "monitor", light: "sun", dark: "moon" };
+const themeLabel: Record<Theme, string> = { system: "Theme: match device", light: "Theme: light", dark: "Theme: dark" };
 
-// Each role sees (and may open) only its own sections. The backend enforces the same rules.
-const nav: NavItem[] = [
-  { href: routes.dashboard.overview, label: "Overview", roles: ["admin", "staff", "client"] },
-  { href: routes.dashboard.users, label: "Users", roles: ["admin"] },
-  { href: routes.dashboard.clients, label: "Clients", roles: ["staff"] },
-  { href: routes.dashboard.audit, label: "Audit log", roles: ["admin"] },
-  { href: routes.dashboard.profile, label: "My profile", roles: ["admin", "staff", "client"] },
-  { href: routes.dashboard.settings, label: "Settings", roles: ["admin"] },
-];
+const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]!.toUpperCase())
+    .join("");
 
-const mayOpen = (role: Role, pathname: string) => {
-  const section = nav.filter((n) => n.href !== routes.dashboard.overview).find((n) => pathname.startsWith(n.href));
-  return section ? section.roles.includes(role) : true;
-};
-
-// Shown under Settings while you're in it.
-const websiteNav = [
-  { href: routes.dashboard.website.homePage, label: "Home page" },
-  { href: routes.dashboard.website.about, label: "About page" },
-  { href: routes.dashboard.website.services, label: "Services" },
-  { href: routes.dashboard.website.projects, label: "Projects" },
-  { href: routes.dashboard.website.banners, label: "Page banners" },
-  { href: routes.dashboard.website.enquiryBand, label: "Enquiry band" },
-  { href: routes.dashboard.website.details, label: "Contact details" },
-];
+const roleName = { admin: "Administrator", staff: "Staff", client: "Client" } as const;
 
 export function AdminShell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const { session, user, isPending } = useSession();
   const signOut = useSignOut();
-  const [open, setOpen] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [collapsed, setCollapsed] = useDashboardPref("builtan-dash-sidebar", "open", ["open", "collapsed"] as const);
+  const [theme, setTheme] = useDashboardPref<Theme>("builtan-dash-theme", "system", THEMES);
+  const [titleSlot, setTitleSlot] = useState<HTMLElement | null>(null);
+  const [actionsSlot, setActionsSlot] = useState<HTMLElement | null>(null);
+  const slots = useMemo<TopBarSlots>(() => ({ title: titleSlot, actions: actionsSlot }), [titleSlot, actionsSlot]);
 
   // Signed out: back to the sign-in page, returning here afterwards.
   useEffect(() => {
@@ -58,103 +56,150 @@ export function AdminShell({ children }: { children: ReactNode }) {
     if (session?.mustChangePassword) router.replace(routes.changePassword);
   }, [session, router]);
 
+  // The phone menu closes with Escape.
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setDrawerOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [drawerOpen]);
+
   if (!user || session?.mustChangePassword) {
     return (
-      <div className={s.gate} role="status">
+      <div className={s.gate} data-admin="" data-theme={theme} role="status">
         {isPending ? "Checking your sign-in…" : "Taking you to sign in…"}
       </div>
     );
   }
 
-  const isCurrent = (href: string) =>
-    href === routes.dashboard.overview ? pathname === href : pathname.startsWith(href);
+  const isCollapsed = collapsed === "collapsed";
+  const nextTheme = THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length];
+  const groups = navGroups
+    .map((g) => ({ ...g, items: g.items.filter((item) => item.roles.includes(user.role)) }))
+    .filter((g) => g.items.length > 0);
 
   return (
-    <div className={s.shell}>
-      <a href="#admin-main" className={s.skip}>
-        Skip to content
-      </a>
-      <aside className={s.side}>
-        <div className={s.brandRow}>
-          <Link href={routes.dashboard.overview} className={s.brand} aria-label="Builtan Home dashboard">
-            <Lockup tagline={false} compact />
-          </Link>
-          <button
-            type="button"
-            className={s.menu}
-            aria-expanded={open}
-            aria-controls="admin-nav"
-            onClick={() => setOpen((o) => !o)}
-          >
-            {open ? "Close" : "Menu"}
-          </button>
-        </div>
+    <TopBarContext.Provider value={slots}>
+      <div className={s.shell} data-admin="" data-theme={theme} data-collapsed={isCollapsed || undefined}>
+        <a href="#admin-main" className={s.skip}>
+          Skip to content
+        </a>
 
-        <nav id="admin-nav" aria-label="Dashboard" className={s.nav} data-open={open}>
-          {nav.filter((item) => item.roles.includes(user.role)).map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={s.link}
-              aria-current={pathname === item.href ? "page" : isCurrent(item.href) ? "true" : undefined}
-              onClick={() => setOpen(false)}
-            >
-              {item.label}
+        <div className={s.scrim} data-open={drawerOpen || undefined} onClick={() => setDrawerOpen(false)} aria-hidden="true" />
+
+        <aside className={s.side} data-open={drawerOpen || undefined} aria-label="Dashboard menu">
+          <div className={s.brandRow}>
+            <Link href={routes.dashboard.overview} className={s.brand} aria-label="Builtan Home dashboard" onClick={() => setDrawerOpen(false)}>
+              <span className={s.brandFull}>
+                <Lockup tagline={false} compact />
+              </span>
+              <Image src={logo} alt="" className={s.mark} sizes="32px" />
             </Link>
-          ))}
-          {user.role === "admin" && pathname.startsWith(routes.dashboard.settings) && (
-            <div className={s.subnav} role="group" aria-labelledby="website-nav-label">
-              <p id="website-nav-label" className={s.subLabel}>
-                Website
-              </p>
-              {websiteNav.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={s.subLink}
-                  aria-current={pathname.startsWith(item.href) ? "page" : undefined}
-                  onClick={() => setOpen(false)}
-                >
-                  {item.label}
-                </Link>
-              ))}
-            </div>
-          )}
+          </div>
+
+          <nav aria-label="Dashboard" className={s.nav}>
+            {groups.map((group) => (
+              <div key={group.label} className={s.group} role="group" aria-labelledby={`nav-${group.label}`}>
+                <p id={`nav-${group.label}`} className={s.groupLabel}>
+                  {group.label}
+                </p>
+                {group.items.map((item) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={s.link}
+                    aria-current={currentState(item.href, pathname)}
+                    title={isCollapsed ? item.label : undefined}
+                    onClick={() => setDrawerOpen(false)}
+                  >
+                    <Icon name={item.icon} className={s.linkIcon} />
+                    <span className={s.linkText}>{item.label}</span>
+                  </Link>
+                ))}
+              </div>
+            ))}
+          </nav>
 
           <div className={s.account}>
-            <p className={s.who}>
-              <span className={s.name}>{user.name}</span>
-              <span className={s.email}>{user.email}</span>
-              <span className={s.email}>{user.role === "admin" ? "Administrator" : user.role === "staff" ? "Staff" : "Client"}</span>
-            </p>
-            <a href={routes.home} target="_blank" rel="noreferrer" className={s.site}>
-              View website <span className="visually-hidden">(opens in a new tab)</span>
+            <div className={s.who} title={isCollapsed ? `${user.name}, ${roleName[user.role]}` : undefined}>
+              <span className={s.initials} aria-hidden="true">
+                {initials(user.name)}
+              </span>
+              <span className={s.whoText}>
+                <span className={s.name}>{user.name}</span>
+                {roleName[user.role] !== user.name.trim() && <span className={s.role}>{roleName[user.role]}</span>}
+              </span>
+            </div>
+            <a href={routes.home} target="_blank" rel="noreferrer" className={s.link} title={isCollapsed ? "View website" : undefined}>
+              <Icon name="external" className={s.linkIcon} />
+              <span className={s.linkText}>
+                View website <span className="visually-hidden">(opens in a new tab)</span>
+              </span>
             </a>
             <button
               type="button"
-              className={s.signOut}
+              className={s.link}
+              title={isCollapsed ? "Sign out" : undefined}
               disabled={signOut.isPending}
               onClick={() => signOut.mutate(undefined, { onSuccess: () => router.replace(routes.signIn) })}
             >
-              {signOut.isPending ? "Signing out…" : "Sign out"}
+              <Icon name="signOut" className={s.linkIcon} />
+              <span className={s.linkText}>{signOut.isPending ? "Signing out…" : "Sign out"}</span>
             </button>
           </div>
-        </nav>
-      </aside>
+        </aside>
 
-      <main id="admin-main" className={s.main}>
-        {USE_MOCK && (
-          <p className={s.preview}>
-            <strong>Design preview.</strong> Changes stay in this browser until you reload and don’t change the live
-            website yet.
-          </p>
-        )}
-        {mayOpen(user.role, pathname) ? (
-          children
-        ) : (
-          <p role="alert">You don’t have access to this page. Choose something from the menu.</p>
-        )}
-      </main>
-    </div>
+        <div className={s.body}>
+          <header className={s.topbar}>
+            <button
+              type="button"
+              className={`${s.iconButton} ${s.menuButton}`}
+              aria-label="Open menu"
+              aria-expanded={drawerOpen}
+              onClick={() => setDrawerOpen(true)}
+            >
+              <Icon name="sidebar" />
+            </button>
+            <button
+              type="button"
+              className={`${s.iconButton} ${s.collapseButton}`}
+              aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+              aria-pressed={isCollapsed}
+              onClick={() => setCollapsed(isCollapsed ? "open" : "collapsed")}
+            >
+              <Icon name="sidebar" />
+            </button>
+            <div ref={setTitleSlot} className={s.titleSlot} />
+            <div className={s.topbarEnd}>
+              <DashboardSearch role={user.role} />
+              <button
+                type="button"
+                className={s.iconButton}
+                aria-label={`${themeLabel[theme]}. Switch to ${themeLabel[nextTheme].replace("Theme: ", "")}`}
+                title={themeLabel[theme]}
+                onClick={() => setTheme(nextTheme)}
+              >
+                <Icon name={themeIcon[theme]} />
+              </button>
+              <div ref={setActionsSlot} className={s.actionsSlot} />
+            </div>
+          </header>
+
+          <main id="admin-main" className={s.main} tabIndex={-1}>
+            {USE_MOCK && (
+              <p className={s.preview}>
+                <strong>Design preview.</strong> Changes stay in this browser until you reload and don’t change the live
+                website yet.
+              </p>
+            )}
+            {mayOpen(user.role, pathname) ? (
+              children
+            ) : (
+              <p role="alert">You don’t have access to this page. Choose something from the menu.</p>
+            )}
+          </main>
+        </div>
+      </div>
+    </TopBarContext.Provider>
   );
 }

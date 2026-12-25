@@ -32,7 +32,7 @@ export function BannersPage() {
                 <p className={s.rowBody}>{banner.lede}</p>
                 <p className={s.meta}>Last saved {formatWhen(banner.updatedAt)}</p>
               </div>
-              <Button variant="quiet" onClick={() => setEditingPage(banner.page)} aria-label={`Edit ${banner.pageName} banner`}>
+              <Button variant="quiet" size="sm" onClick={() => setEditingPage(banner.page)} aria-label={`Edit ${banner.pageName} banner`}>
                 Edit
               </Button>
             </li>

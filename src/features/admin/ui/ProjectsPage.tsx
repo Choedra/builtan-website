@@ -12,7 +12,7 @@ import {
 } from "../hooks/useProjects";
 import { useServices } from "../hooks/useServices";
 import type { GalleryNote, Photo, Project } from "../types/content";
-import { ActiveBadge, Dialog, LoadState, Notice, PageHeader, PhotoField, formatWhen, useNotice } from "./parts";
+import { ActiveBadge, Dialog, EmptyState, LoadState, Notice, PageHeader, PhotoField, formatWhen, useNotice } from "./parts";
 import s from "./admin.module.css";
 
 type Editing = { mode: "add" } | { mode: "edit"; project: Project } | null;
@@ -54,12 +54,15 @@ export function ProjectsPage() {
       <Notice notice={notice} onDismiss={clear} />
       <LoadState isPending={isPending} error={error} onRetry={refetch}>
         {projects.length === 0 ? (
-          <div className={s.empty}>
-            <p>No projects yet. Add a photo of a finished job to start your gallery.</p>
-            <Button variant="gold" onClick={() => setEditing({ mode: "add" })}>
-              Add project
-            </Button>
-          </div>
+          <EmptyState
+            title="No projects yet"
+            text="Add a photo of a finished job to start your gallery."
+            action={
+              <Button variant="gold" onClick={() => setEditing({ mode: "add" })}>
+                Add project
+              </Button>
+            }
+          />
         ) : (
           <ul className={s.tiles}>
             {projects.map((project) => (
@@ -72,13 +75,13 @@ export function ProjectsPage() {
                   <ActiveBadge active={project.active} />
                 </div>
                 <div className={s.tileActions}>
-                  <Button variant="quiet" onClick={() => setEditing({ mode: "edit", project })} aria-label={`Edit ${project.title}`}>
+                  <Button variant="quiet" size="sm" onClick={() => setEditing({ mode: "edit", project })} aria-label={`Edit ${project.title}`}>
                     Edit
                   </Button>
-                  <Button variant="quiet" disabled={toggleProject.isPending} onClick={() => toggle(project)} aria-label={`${project.active ? "Deactivate" : "Activate"} ${project.title}`}>
+                  <Button variant="quiet" size="sm" disabled={toggleProject.isPending} onClick={() => toggle(project)} aria-label={`${project.active ? "Deactivate" : "Activate"} ${project.title}`}>
                     {project.active ? "Deactivate" : "Activate"}
                   </Button>
-                  <Button variant="quiet" className={s.removeBtn} onClick={() => setRemoving(project)} aria-label={`Delete ${project.title}`}>
+                  <Button variant="quiet" size="sm" className={s.removeBtn} onClick={() => setRemoving(project)} aria-label={`Delete ${project.title}`}>
                     Delete
                   </Button>
                 </div>

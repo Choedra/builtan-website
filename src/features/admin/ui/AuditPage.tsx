@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { Button, SelectField } from "@/features/shared/components/Fields";
 import { useAuditLogs } from "../hooks/useUsers";
-import { LoadState, PageHeader, formatWhen } from "./parts";
+import { actionLabel, outcomeText, outcomeTone } from "./auditLabels";
+import { EmptyState, LoadState, PageHeader, formatWhen } from "./parts";
 import s from "./people.module.css";
 
 const ACTIONS = [
@@ -51,6 +52,12 @@ export function AuditPage() {
       <LoadState isPending={isPending} error={error} onRetry={refetch}>
         {result && (
           <>
+            {result.data.length === 0 ? (
+              <EmptyState
+                title={action ? "Nothing recorded for this action" : "Nothing recorded yet"}
+                text={action ? "Choose “All actions” to see everything." : "Sign-ins, edits and changes will be listed here as they happen."}
+              />
+            ) : (
             <div className={s.tableWrap}>
               <table className={s.table}>
                 <thead>
@@ -64,20 +71,15 @@ export function AuditPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {result.data.length === 0 && (
-                    <tr>
-                      <td colSpan={6}>Nothing recorded yet.</td>
-                    </tr>
-                  )}
                   {result.data.map((e) => (
                     <tr key={e.id}>
-                      <td>{formatWhen(e.occurredAt)}</td>
+                      <td className={s.nowrap}>{formatWhen(e.occurredAt)}</td>
                       <td>
                         {e.userEmail ?? "Not signed in"}
                         {e.userRole && <div className={s.sub}>{e.userRole}</div>}
                       </td>
                       <td>
-                        <strong>{e.action}</strong>
+                        <strong title={e.action}>{actionLabel(e.action)}</strong>
                         <div className={s.sub}>
                           {[e.entityType && `${e.entityType}${e.entityId ? ` ${e.entityId}` : ""}`, e.method && e.path && `${e.method} ${e.path}`, e.status]
                             .filter(Boolean)
@@ -85,7 +87,9 @@ export function AuditPage() {
                         </div>
                         {e.details && <div className={s.sub}>{e.details}</div>}
                       </td>
-                      <td className={e.outcome === "SUCCESS" ? s.ok : s.bad}>{e.outcome.toLowerCase()}</td>
+                      <td>
+                        <span className={s[outcomeTone[e.outcome]]}>{outcomeText[e.outcome]}</span>
+                      </td>
                       <td>{e.ipAddress}</td>
                       <td>{e.location}</td>
                     </tr>
@@ -93,6 +97,7 @@ export function AuditPage() {
                 </tbody>
               </table>
             </div>
+            )}
             <div className={s.pager}>
               <Button variant="quiet" disabled={page === 0} onClick={() => setPage((p) => p - 1)}>
                 Newer

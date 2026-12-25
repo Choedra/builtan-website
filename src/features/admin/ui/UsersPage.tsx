@@ -11,7 +11,7 @@ import {
 } from "../hooks/useUsers";
 import type { UserView } from "../types/users";
 import { Avatar, ClientDetails, ClientRow } from "./PersonParts";
-import { Dialog, LoadState, PageHeader, formatWhen } from "./parts";
+import { Dialog, EmptyState, LoadState, PageHeader, formatWhen } from "./parts";
 import a from "./admin.module.css";
 import s from "./people.module.css";
 
@@ -72,9 +72,17 @@ export function UsersPage() {
 
       <LoadState isPending={isPending} error={error} onRetry={refetch}>
         {users.length === 0 ? (
-          <div className={a.empty}>
-            <p>{q ? "No one matches that search." : tab === "staff" ? "No staff yet. Add the first staff member." : "No clients have registered yet."}</p>
-          </div>
+          <EmptyState
+            title={q ? "No one matches that search" : tab === "staff" ? "No staff yet" : "No clients yet"}
+            text={
+              q
+                ? "Check the spelling, or search by email instead."
+                : tab === "staff"
+                  ? "Add your team so they can sign in. Each person gets a temporary password by email."
+                  : "Clients appear here once they create an account on the website."
+            }
+            action={!q && tab === "staff" ? <Button onClick={() => setAdding(true)}>Add staff member</Button> : undefined}
+          />
         ) : tab === "client" ? (
           <ul className={s.list}>
             {users.map((c) => (
@@ -83,7 +91,7 @@ export function UsersPage() {
                 client={c}
                 onView={() => setViewing(c)}
                 extra={
-                  <Button variant="quiet" onClick={() => toggle(c)} disabled={setStatus.isPending}>
+                  <Button variant="quiet" size="sm" onClick={() => toggle(c)} disabled={setStatus.isPending}>
                     {c.status === "active" ? "Turn off" : "Turn on"}
                   </Button>
                 }
@@ -105,9 +113,9 @@ export function UsersPage() {
                   </div>
                 </div>
                 <div className={s.actions}>
-                  <Button variant="quiet" onClick={() => setEditing(u)}>Edit</Button>
-                  <Button variant="quiet" onClick={() => resetPassword(u)} disabled={reset.isPending}>Reset password</Button>
-                  <Button variant="quiet" onClick={() => toggle(u)} disabled={setStatus.isPending}>
+                  <Button variant="quiet" size="sm" onClick={() => setEditing(u)}>Edit</Button>
+                  <Button variant="quiet" size="sm" onClick={() => resetPassword(u)} disabled={reset.isPending}>Reset password</Button>
+                  <Button variant="quiet" size="sm" onClick={() => toggle(u)} disabled={setStatus.isPending}>
                     {u.status === "active" ? "Turn off" : "Turn on"}
                   </Button>
                 </div>

@@ -122,10 +122,10 @@ export function Checkbox({ children, ...props }: ComponentProps<"input"> & { chi
   );
 }
 
-type ButtonProps = ComponentProps<"button"> & { variant?: "primary" | "gold" | "quiet" | "danger" };
+type ButtonProps = ComponentProps<"button"> & { variant?: "primary" | "gold" | "quiet" | "danger"; size?: "md" | "sm" };
 
-export function Button({ variant = "primary", className = "", type = "button", ...props }: ButtonProps) {
-  return <button type={type} className={`${s.button} ${s[variant]} ${className}`} {...props} />;
+export function Button({ variant = "primary", size = "md", className = "", type = "button", ...props }: ButtonProps) {
+  return <button type={type} className={`${s.button} ${s[variant]} ${size === "sm" ? s.sm : ""} ${className}`} {...props} />;
 }
 
 export const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());

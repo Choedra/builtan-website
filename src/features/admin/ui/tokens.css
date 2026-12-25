@@ -1,0 +1,217 @@
+/*
+ * Dashboard design tokens. Every colour, space, size and radius in the dashboard comes from here.
+ * They sit on the page root while the dashboard is on screen. Light is the default; dark applies with
+ * data-theme="dark", or with data-theme="system" when the device prefers dark. The public website
+ * does not use these.
+ */
+
+:root:has([data-admin]) {
+  /* Space: a 4px scale. */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-10: 40px;
+  --sp-12: 48px;
+  --sp-16: 64px;
+
+  /* Type. */
+  --fs-xs: 12px;
+  --fs-sm: 13px;
+  --fs-md: 14px;
+  --fs-base: 16px;
+  --fs-lg: 20px;
+  --fs-xl: 28px;
+  --fs-2xl: 36px;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --font-ui: var(--font-sans), "Helvetica Neue", Arial, sans-serif;
+
+  /* Shape and motion. */
+  --radius: 8px;
+  --radius-full: 999px;
+  --control-h: 40px;
+  --control-h-sm: 32px;
+  --row-h: 56px;
+  --photo-max-h: 260px;
+  --thumb-w: 64px;
+  --mobile-bar-h: 64px;
+  --sidebar-w: 248px;
+  --sidebar-w-collapsed: 64px;
+  --topbar-h: 60px;
+  --dur: 160ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Colour: light. Neutrals are tinted towards the brand charcoal. */
+  --bg: #f6f5f1;
+  --surface: #ffffff;
+  --surface-sunken: #f1f0eb;
+  --surface-hover: #f7f6f2;
+  --border: #e3e1da;
+  --border-strong: #ccc9c0;
+  --text: #1f2722;
+  --text-muted: #5b6560;
+  --text-subtle: #616a65;
+  /* Gold is a fill, marker or thin accent only. Text on gold is always charcoal. */
+  --text-on-accent: #313b35;
+
+  --accent: #d8ad4f;
+  --accent-hover: #cfa140;
+  --accent-soft: #f6edd6;
+  /* Links and key figures in light mode are charcoal, never gold. */
+  --accent-text: #313b35;
+  --focus: #313b35;
+
+  --success: #1f6b45;
+  --success-soft: #e3f1e8;
+  /* Amber shifted to orange so it never reads as the brand gold. */
+  --warning: #a4460c;
+  --warning-soft: #fdeadd;
+  --danger: #a3332a;
+  --danger-hover: #87281f;
+  --danger-soft: #fbe9e6;
+
+  --side-bg: #2b342f;
+  --side-text: #c9ccc6;
+  --side-text-strong: #ffffff;
+  --side-muted: #9ea59f;
+  --side-hover: rgb(255 255 255 / 0.06);
+  --side-active: rgb(255 255 255 / 0.1);
+  --side-border: rgb(255 255 255 / 0.1);
+
+  --chart-bar: #d8ad4f;
+  --chart-grid: #e8e6df;
+  --overlay: rgb(20 26 22 / 0.45);
+  --shadow-sm: 0 1px 2px rgb(31 39 34 / 0.05);
+  --shadow-lg: 0 16px 40px -16px rgb(31 39 34 / 0.3);
+
+  color-scheme: light;
+}
+
+:root:has([data-admin][data-theme="dark"]) {
+  --bg: #161b18;
+  --surface: #1d2420;
+  --surface-sunken: #19201c;
+  --surface-hover: #232b26;
+  --border: #2e3732;
+  --border-strong: #414b45;
+  --text: #eceee9;
+  --text-muted: #a8b0aa;
+  --text-subtle: #8c958f;
+  --text-on-accent: #313b35;
+
+  --accent: #ddb55c;
+  --accent-hover: #e6c272;
+  --accent-soft: rgb(221 181 92 / 0.14);
+  --accent-text: #e6c272;
+  --focus: #e6c272;
+
+  --success: #7cc79c;
+  --success-soft: rgb(124 199 156 / 0.13);
+  --warning: #f59a5b;
+  --warning-soft: rgb(245 154 91 / 0.14);
+  --danger: #f08b80;
+  --danger-hover: #f5a39a;
+  --danger-soft: rgb(240 139 128 / 0.13);
+
+  --side-bg: #121a16;
+  --side-border: rgb(255 255 255 / 0.08);
+
+  --chart-bar: #ddb55c;
+  --chart-grid: #2a332e;
+  --overlay: rgb(0 0 0 / 0.6);
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-lg: 0 16px 40px -16px rgb(0 0 0 / 0.7);
+
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:has([data-admin][data-theme="system"]) {
+    --bg: #161b18;
+    --surface: #1d2420;
+    --surface-sunken: #19201c;
+    --surface-hover: #232b26;
+    --border: #2e3732;
+    --border-strong: #414b45;
+    --text: #eceee9;
+    --text-muted: #a8b0aa;
+    --text-subtle: #8c958f;
+    --text-on-accent: #313b35;
+
+    --accent: #ddb55c;
+    --accent-hover: #e6c272;
+    --accent-soft: rgb(221 181 92 / 0.14);
+    --accent-text: #e6c272;
+    --focus: #e6c272;
+
+    --success: #7cc79c;
+    --success-soft: rgb(124 199 156 / 0.13);
+    --warning: #f59a5b;
+    --warning-soft: rgb(245 154 91 / 0.14);
+    --danger: #f08b80;
+    --danger-hover: #f5a39a;
+    --danger-soft: rgb(240 139 128 / 0.13);
+
+    --side-bg: #121a16;
+    --side-border: rgb(255 255 255 / 0.08);
+
+    --chart-bar: #ddb55c;
+    --chart-grid: #2a332e;
+    --overlay: rgb(0 0 0 / 0.6);
+    --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
+    --shadow-lg: 0 16px 40px -16px rgb(0 0 0 / 0.7);
+
+    color-scheme: dark;
+  }
+}
+
+/* The whole page takes the dashboard background, so any extra space below it matches. */
+body:has([data-admin]) {
+  background: var(--bg);
+}
+
+/* Shared behaviour inside the dashboard. */
+[data-admin] {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--fs-md);
+  line-height: 1.5;
+}
+
+/* Website previews (data-site) keep the website's own fonts. */
+[data-admin] :is(h1, h2, h3):not([data-site] *) {
+  font-family: var(--font-ui);
+  font-weight: var(--fw-semibold);
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+[data-admin] a:not([data-site] *) {
+  color: inherit;
+}
+
+[data-admin] :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* All figures line up. */
+[data-admin] :is(table, [data-num]) {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-admin] *,
+  [data-admin] *::before,
+  [data-admin] *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

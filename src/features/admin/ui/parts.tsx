@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { routes } from "@/config/routes";
-import { Button, TextField } from "@/features/shared/components/Fields";
+import { Button, TextArea, TextField } from "@/features/shared/components/Fields";
 import { checkPhoto, type PhotoPurpose } from "../api/photos";
 import { usePhotoUpload } from "../hooks/usePhotoUpload";
 import type { Photo } from "../types/content";
+import { TopBarPortal } from "./topbar";
 import s from "./admin.module.css";
 
 export function PageHeader({
@@ -16,39 +17,152 @@ export function PageHeader({
   inWebsiteSettings = false,
 }: {
   title: string;
+  /** One line at most. */
   lede?: string;
+  /** The page's one primary action, at the end of the top bar. */
   actions?: ReactNode;
-  /** Shows "Settings / Website" above the title. */
+  /** Shows "Website" before the title, linking to the list of website pages. */
   inWebsiteSettings?: boolean;
 }) {
   return (
-    <header className={s.pageHeader}>
-      <div>
+    <>
+      {/* The breadcrumb in the top bar is the page's only title. */}
+      <TopBarPortal slot="title">
         {inWebsiteSettings && (
           <nav aria-label="Breadcrumb" className={s.crumbs}>
-            <Link href={routes.dashboard.settings}>Settings</Link>
+            <Link href={routes.dashboard.settings}>Website</Link>
             <span aria-hidden="true">/</span>
-            <span>Website</span>
           </nav>
         )}
         <h1 className={s.title}>{title}</h1>
-        {lede && <p className={s.lede}>{lede}</p>}
-      </div>
-      {actions && <div className={s.headerActions}>{actions}</div>}
-    </header>
+      </TopBarPortal>
+      {actions && <TopBarPortal slot="actions">{actions}</TopBarPortal>}
+      {lede && <p className={s.lede}>{lede}</p>}
+    </>
   );
 }
 
-export function Panel({ title, lede, children }: { title: string; lede?: string; children: ReactNode }) {
+/** A friendly empty state: what's missing and what to do next. */
+export function EmptyState({ title, text, action }: { title: string; text?: string; action?: ReactNode }) {
+  return (
+    <div className={s.empty}>
+      <p className={s.emptyTitle}>{title}</p>
+      {text && <p className={s.emptyText}>{text}</p>}
+      {action}
+    </div>
+  );
+}
+
+export function Panel({
+  title,
+  lede,
+  action,
+  children,
+}: {
+  title: string;
+  lede?: string;
+  /** A button for the whole section, shown at the right of its header. */
+  action?: ReactNode;
+  children: ReactNode;
+}) {
   const id = useId();
   return (
     <section className={s.panel} aria-labelledby={id}>
-      <h2 id={id} className={s.panelTitle}>
-        {title}
-      </h2>
-      {lede && <p className={s.panelLede}>{lede}</p>}
+      <div className={s.panelHead}>
+        <div>
+          <h2 id={id} className={s.panelTitle}>
+            {title}
+          </h2>
+          {lede && <p className={s.panelLede}>{lede}</p>}
+        </div>
+        {action}
+      </div>
       <div className={s.panelBody}>{children}</div>
     </section>
+  );
+}
+
+/** A text box that starts at three rows and grows with its text, with no resize handle. */
+export function AutoTextArea(props: ComponentProps<typeof TextArea>) {
+  const wrap = useRef<HTMLDivElement>(null);
+  const fit = useCallback(() => {
+    const el = wrap.current?.querySelector("textarea");
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight + el.offsetHeight - el.clientHeight}px`;
+  }, []);
+  useLayoutEffect(fit, [fit, props.value]);
+  useEffect(() => {
+    // Narrower boxes wrap more lines, so refit when the width changes.
+    const ro = new ResizeObserver(fit);
+    if (wrap.current) ro.observe(wrap.current);
+    return () => ro.disconnect();
+  }, [fit]);
+  return (
+    <div ref={wrap} className={s.autoGrow}>
+      <TextArea rows={3} {...props} />
+    </div>
+  );
+}
+
+/** An on/off switch. The label is for screen readers; the row around it shows what it controls. */
+export function Switch({ checked, onChange, label }: { checked: boolean; onChange: (on: boolean) => void; label: string }) {
+  return (
+    <button type="button" role="switch" aria-checked={checked} aria-label={label} className={s.switch} onClick={() => onChange(!checked)}>
+      <span className={s.switchKnob} />
+    </button>
+  );
+}
+
+/** "Save changes" in the top bar, for a form anywhere on the page (linked by its id). */
+export function TopBarSave({
+  formId,
+  dirty,
+  pending,
+  error,
+  invalid = false,
+  saved = false,
+  savedAt,
+  onDiscard,
+}: {
+  formId: string;
+  dirty: boolean;
+  pending: boolean;
+  error: Error | null;
+  /** The last save attempt stopped on fields that need fixing. */
+  invalid?: boolean;
+  saved?: boolean;
+  savedAt?: string;
+  onDiscard?: () => void;
+}) {
+  const confirmed = saved && !dirty && !pending && !error;
+  const status = invalid
+    ? "Check the highlighted fields"
+    : error
+      ? "Not saved"
+      : pending
+        ? ""
+        : dirty
+          ? "Unsaved changes"
+          : confirmed
+            ? "✓ Saved"
+            : savedAt
+              ? `Saved ${formatWhen(savedAt)}`
+              : "";
+  return (
+    <TopBarPortal slot="actions">
+      <span className={`${s.topSaveStatus} ${invalid || error ? s.topSaveBad : ""}`} role="status" aria-live="polite">
+        {status}
+      </span>
+      {dirty && onDiscard && !pending && (
+        <Button variant="quiet" onClick={onDiscard}>
+          Discard
+        </Button>
+      )}
+      <Button type="submit" form={formId} disabled={!dirty || pending}>
+        {pending ? "Saving…" : "Save changes"}
+      </Button>
+    </TopBarPortal>
   );
 }
 
@@ -183,15 +297,17 @@ export function PhotoField({
   purpose,
   shape = "standard",
   describe = true,
+  describeHint,
   hint,
 }: {
   label: string;
   photo: Photo | null;
   onChange: (photo: Photo) => void;
   purpose: PhotoPurpose;
-  shape?: "wide" | "standard";
+  shape?: "wide" | "standard" | "square";
   /** Ask for a description (alt text). Off for decorative photos like the hero. */
   describe?: boolean;
+  describeHint?: string;
   hint?: string;
 }) {
   const inputId = useId();
@@ -214,7 +330,7 @@ export function PhotoField({
       <p className={s.photoLabel} id={`${inputId}-label`}>
         {label}
       </p>
-      <div className={`${s.photoFrame} ${shape === "wide" ? s.wide : ""}`}>
+      <div className={`${s.photoFrame} ${shape === "wide" ? s.wide : shape === "square" ? s.square : ""}`}>
         {photo?.url ? (
           // A plain img: uploaded photos are blob: or backend URLs that next/image can't know ahead of time.
           // eslint-disable-next-line @next/next/no-img-element
@@ -227,8 +343,7 @@ export function PhotoField({
             <span style={{ transform: `scaleX(${upload.progress})` }} />
           </div>
         )}
-      </div>
-      <div className={s.photoActions}>
+        {/* Always visible on the photo's corner; the hidden file input keeps it keyboard accessible. */}
         <label htmlFor={inputId} className={s.pick} data-busy={upload.isPending || undefined}>
           {upload.isPending ? "Uploading…" : photo?.url ? "Replace photo" : "Choose photo"}
         </label>
@@ -237,15 +352,17 @@ export function PhotoField({
           type="file"
           accept="image/jpeg,image/png,image/webp"
           className="visually-hidden"
-          aria-describedby={`${inputId}-label`}
+          aria-describedby={`${inputId}-label ${inputId}-hint`}
           disabled={upload.isPending}
           onChange={(e) => {
             pick(e.target.files?.[0]);
             e.target.value = "";
           }}
         />
-        <span className={s.photoHint}>{hint ?? "JPG, PNG or WebP, up to 8 MB."}</span>
       </div>
+      <p id={`${inputId}-hint`} className={s.photoHint}>
+        {hint ?? "JPG, PNG or WebP, up to 8 MB."}
+      </p>
       {problem && (
         <p className={s.saveError} role="alert">
           {problem}
@@ -254,7 +371,7 @@ export function PhotoField({
       {describe && photo && (
         <TextField
           label="Describe the photo"
-          hint="A short description for people using screen readers, e.g. “New timber deck at the back of a house”."
+          hint={describeHint ?? "Read aloud to people using screen readers."}
           value={photo.alt}
           onChange={(e) => onChange({ ...photo, alt: e.target.value })}
         />

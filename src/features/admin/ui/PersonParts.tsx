@@ -69,7 +69,7 @@ export function ClientRow({
         )}
       </div>
       <div className={s.actions}>
-        <Button variant="quiet" onClick={onView}>
+        <Button variant="quiet" size="sm" onClick={onView}>
           View
         </Button>
         {extra}

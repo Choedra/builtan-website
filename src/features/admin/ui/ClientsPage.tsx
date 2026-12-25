@@ -5,8 +5,7 @@ import { TextField } from "@/features/shared/components/Fields";
 import { useStaffClients } from "../hooks/useUsers";
 import type { UserView } from "../types/users";
 import { ClientDetails, ClientRow } from "./PersonParts";
-import { Dialog, LoadState, PageHeader } from "./parts";
-import a from "./admin.module.css";
+import { Dialog, EmptyState, LoadState, PageHeader } from "./parts";
 import s from "./people.module.css";
 
 /** Staff view of clients. Contact details a client has hidden stay hidden here. */
@@ -25,9 +24,10 @@ export function ClientsPage() {
       </div>
       <LoadState isPending={isPending} error={error} onRetry={refetch}>
         {users.length === 0 ? (
-          <div className={a.empty}>
-            <p>{q ? "No one matches that search." : "No clients have registered yet."}</p>
-          </div>
+          <EmptyState
+            title={q ? "No one matches that search" : "No clients yet"}
+            text={q ? "Check the spelling, or search by email instead." : "Clients appear here once they create an account on the website."}
+          />
         ) : (
           <ul className={s.list}>
             {users.map((c) => (

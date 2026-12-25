@@ -67,6 +67,7 @@ function ProfileForm({ profile }: { profile: UserView }) {
         <PhotoField
           label="Profile photo"
           purpose="profile"
+          shape="square"
           describe={false}
           hint="A square photo of your face works best. JPG, PNG or WebP, up to 8 MB."
           photo={draft.photoUrl ? { url: draft.photoUrl, alt: "" } : null}

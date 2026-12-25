@@ -179,3 +179,167 @@
     transform: none;
   }
 }
+
+/* ---- Inside the dashboard: token-based controls (the public sign-in page keeps the look above) ---- */
+
+:global([data-admin]) .field {
+  gap: var(--sp-2);
+}
+
+:global([data-admin]) .label {
+  font-size: var(--fs-md);
+  font-weight: var(--fw-medium);
+  color: var(--text);
+}
+
+:global([data-admin]) .input {
+  min-height: var(--control-h);
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--fs-md);
+  transition:
+    border-color var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease);
+}
+
+:global([data-admin]) .input::placeholder {
+  color: var(--text-subtle);
+}
+
+:global([data-admin]) .input:hover {
+  border-color: var(--text-subtle);
+}
+
+:global([data-admin]) .input:focus {
+  border-color: var(--focus);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+  outline: none;
+}
+
+:global([data-admin]) .input:disabled {
+  background: var(--surface-sunken);
+  color: var(--text-muted);
+  cursor: not-allowed;
+}
+
+:global([data-admin]) .input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+:global([data-admin]) .select {
+  background-image: none;
+  padding-right: var(--sp-8);
+}
+
+:global([data-admin]) .control:has(.select)::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: var(--sp-3);
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid var(--text-muted);
+  border-bottom: 1.5px solid var(--text-muted);
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
+
+:global([data-admin]) .textarea {
+  min-height: 112px;
+  line-height: 1.5;
+}
+
+:global([data-admin]) .toggle {
+  top: var(--sp-1);
+  right: var(--sp-1);
+  min-height: var(--control-h-sm);
+  border-radius: calc(var(--radius) - 2px);
+  color: var(--accent-text);
+  font-size: var(--fs-sm);
+}
+
+:global([data-admin]) .toggle:hover {
+  background: var(--surface-hover);
+}
+
+:global([data-admin]) .error {
+  color: var(--danger);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+}
+
+:global([data-admin]) .hint {
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+
+:global([data-admin]) .check {
+  font-size: var(--fs-md);
+}
+
+:global([data-admin]) .box {
+  width: var(--sp-4);
+  height: var(--sp-4);
+  accent-color: var(--accent);
+}
+
+:global([data-admin]) .button {
+  min-height: var(--control-h);
+  padding: 0 var(--sp-4);
+  border-radius: var(--radius);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-medium);
+  white-space: nowrap;
+  transition:
+    background-color var(--dur) var(--ease),
+    border-color var(--dur) var(--ease),
+    color var(--dur) var(--ease);
+}
+
+:global([data-admin]) .button:active:not(:disabled) {
+  transform: none;
+}
+
+:global([data-admin]) .button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+:global([data-admin]) .sm {
+  min-height: var(--control-h-sm);
+  padding: 0 var(--sp-3);
+  font-size: var(--fs-sm);
+}
+
+/* One accent: primary actions use the brand gold. */
+:global([data-admin]) :is(.primary, .gold) {
+  background: var(--accent);
+  color: var(--text-on-accent);
+}
+
+:global([data-admin]) :is(.primary, .gold):hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+:global([data-admin]) .quiet {
+  border-color: var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+}
+
+:global([data-admin]) .quiet:hover:not(:disabled) {
+  border-color: var(--text-subtle);
+  background: var(--surface-hover);
+}
+
+:global([data-admin]) .danger {
+  background: var(--danger);
+  color: var(--surface);
+}
+
+:global([data-admin]) .danger:hover:not(:disabled) {
+  background: var(--danger-hover);
+}
