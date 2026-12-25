@@ -5,6 +5,7 @@
  * own layout CSS.
  */
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Button, TextField } from "@/features/shared/components/Fields";
@@ -551,5 +552,53 @@ export function Pager({
         Older
       </Button>
     </div>
+  );
+}
+
+/* ---------- Settings pages ---------- */
+
+/** One settings section: its name and help text on the left, the fields on the right. */
+export function SettingsSection({ title, help, children }: { title: string; help?: string; children: ReactNode }) {
+  const id = useId();
+  return (
+    <section className={k.settings} aria-labelledby={id}>
+      <div className={k.settingsHead}>
+        <h2 id={id} className={k.cardTitle}>
+          {title}
+        </h2>
+        {help && <p className={k.cardLede}>{help}</p>}
+      </div>
+      <div className={k.settingsBody}>{children}</div>
+    </section>
+  );
+}
+
+/** Rows that each go to another dashboard page. */
+export function LinkRows({ items }: { items: { href: string; title: string; text: string }[] }) {
+  return (
+    <ul className={k.rows}>
+      {items.map((item) => (
+        <li key={item.href} className={k.row}>
+          <Link href={item.href} className={`${k.rowMain} ${k.linkRow}`}>
+            <span className={k.rowName}>
+              <span className={k.rowTitle}>{item.title}</span>
+            </span>
+            <span className={k.rowText}>{item.text}</span>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M9 6l6 6-6 6" />
+            </svg>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** A link that looks like a quiet button, e.g. "Change my password". */
+export function LinkButton({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <Link href={href} className={`${f.button} ${f.quiet} ${k.linkButton}`}>
+      {children}
+    </Link>
   );
 }
