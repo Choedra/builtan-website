@@ -7,7 +7,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { Button } from "@/features/shared/components/Fields";
+import { Button, TextField } from "@/features/shared/components/Fields";
 import f from "@/features/shared/components/Fields.module.css";
 import { Dialog } from "./parts";
 import { TopBarPortal } from "./topbar";
@@ -352,6 +352,7 @@ export function RowEditorActions({
  */
 export function ListRow({
   thumb,
+  lead,
   title,
   badges,
   text,
@@ -362,6 +363,8 @@ export function ListRow({
   children,
 }: {
   thumb?: string;
+  /** Something other than a photo in the thumbnail spot, such as a person's avatar. */
+  lead?: ReactNode;
   title: string;
   badges?: ReactNode;
   text?: string;
@@ -374,11 +377,12 @@ export function ListRow({
 }) {
   return (
     <li className={`${k.row} ${muted ? k.rowMuted : ""} ${open ? k.rowOpen : ""}`}>
-      <div className={`${k.rowMain} ${thumb ? k.withThumb : ""}`}>
+      <div className={`${k.rowMain} ${thumb || lead ? k.withThumb : ""}`}>
         {thumb && (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={thumb} alt="" className={k.thumb} />
         )}
+        {!thumb && lead && <span className={k.lead}>{lead}</span>}
         <span className={k.rowName}>
           <span className={k.rowTitle}>{title}</span>
           {badges}
@@ -396,8 +400,9 @@ export function ListRow({
 }
 
 /** "Hidden", "Needs fixing" and similar labels on a row. */
-export function RowBadge({ tone = "neutral", children }: { tone?: "neutral" | "bad"; children: ReactNode }) {
-  return <span className={`${k.badge} ${tone === "bad" ? k.badgeBad : ""}`}>{children}</span>;
+export function RowBadge({ tone = "neutral", children }: { tone?: "neutral" | "bad" | "warn" | "ok"; children: ReactNode }) {
+  const toneClass = { neutral: "", bad: k.badgeBad, warn: k.badgeWarn, ok: k.badgeOk }[tone];
+  return <span className={`${k.badge} ${toneClass}`}>{children}</span>;
 }
 
 /* ---------- Page body and errors ---------- */
@@ -466,4 +471,85 @@ export function EmptyNote({ children }: { children: ReactNode }) {
 /** Fields and buttons stacked with the standard gap, for a small form inside a card. */
 export function Stack({ children }: { children: ReactNode }) {
   return <div className={k.stack}>{children}</div>;
+}
+
+/* ---------- List page tools ---------- */
+
+/** Filters above a list: tabs on the left, search on the right. */
+export function ListToolbar({ children }: { children: ReactNode }) {
+  return <div className={k.toolbar}>{children}</div>;
+}
+
+/** Search box for a list, sized for the toolbar. */
+export function ListSearch({ value, onChange, placeholder = "Name or email" }: { value: string; onChange: (q: string) => void; placeholder?: string }) {
+  return (
+    <div className={k.toolbarSearch}>
+      <TextField label="Search" type="search" value={value} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} />
+    </div>
+  );
+}
+
+/** A small set of buttons where one is chosen, such as Staff / Clients. */
+export function Segmented<T extends string>({
+  label,
+  options,
+  value,
+  onChange,
+}: {
+  label: string;
+  options: { value: T; label: string }[];
+  value: T;
+  onChange: (value: T) => void;
+}) {
+  return (
+    <div className={k.segmented} role="group" aria-label={label}>
+      {options.map((o) => (
+        <button key={o.value} type="button" className={k.segment} aria-pressed={value === o.value} onClick={() => onChange(o.value)}>
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Fields in two equal columns; stacks on phones. */
+export function FieldGrid({ children }: { children: ReactNode }) {
+  return <div className={k.fieldGrid}>{children}</div>;
+}
+
+/** A table in the same frame as a row list. Rows match the list row height. */
+export function DataTable({ children }: { children: ReactNode }) {
+  return (
+    <div className={k.tableWrap}>
+      <table className={k.table}>{children}</table>
+    </div>
+  );
+}
+
+/** Small grey text under a table cell's main text. */
+export function CellNote({ children }: { children: ReactNode }) {
+  return <div className={k.cellNote}>{children}</div>;
+}
+
+/** Newer / Older paging under a list. */
+export function Pager({
+  label,
+  onNewer,
+  onOlder,
+}: {
+  label: string;
+  onNewer?: () => void;
+  onOlder?: () => void;
+}) {
+  return (
+    <div className={k.pager}>
+      <Button variant="quiet" disabled={!onNewer} onClick={onNewer}>
+        Newer
+      </Button>
+      <span>{label}</span>
+      <Button variant="quiet" disabled={!onOlder} onClick={onOlder}>
+        Older
+      </Button>
+    </div>
+  );
 }

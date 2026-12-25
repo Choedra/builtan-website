@@ -1,6 +1,5 @@
 "use client";
 
-import { Button } from "@/features/shared/components/Fields";
 import type { UserView } from "../types/users";
 import { formatWhen } from "./parts";
 import s from "./people.module.css";
@@ -17,7 +16,14 @@ export function Avatar({ user }: { user: Pick<UserView, "name" | "photoUrl"> }) 
   );
 }
 
-export function Hidden() {
+/** One line for a client's row: email and phone, saying so where the client has hidden them. */
+export function clientLine(client: UserView) {
+  const email = client.email ?? "Email hidden by the client";
+  const phone = client.phone ?? (client.hidePhone ? "Phone hidden by the client" : "No phone");
+  return `${email} · ${phone}`;
+}
+
+function Hidden() {
   return <span className={s.hidden}>Hidden by the client</span>;
 }
 
@@ -43,37 +49,5 @@ export function ClientDetails({ client }: { client: UserView }) {
       </dl>
       <p className={s.readOnly}>Client details are read-only. Clients update their own profile.</p>
     </>
-  );
-}
-
-export function ClientRow({
-  client,
-  onView,
-  extra,
-}: {
-  client: UserView;
-  onView: () => void;
-  extra?: React.ReactNode;
-}) {
-  return (
-    <li className={s.person}>
-      <Avatar user={client} />
-      <div>
-        <p className={s.name}>{client.name}</p>
-        <p className={s.sub}>{client.email ?? <Hidden />}</p>
-        <p className={s.sub}>{client.phone ?? (client.hidePhone ? <Hidden /> : "No phone")}</p>
-        {client.status === "disabled" && (
-          <div className={s.badges}>
-            <span className={`${s.badge} ${s.badgeOff}`}>Turned off</span>
-          </div>
-        )}
-      </div>
-      <div className={s.actions}>
-        <Button variant="quiet" size="sm" onClick={onView}>
-          View
-        </Button>
-        {extra}
-      </div>
-    </li>
   );
 }

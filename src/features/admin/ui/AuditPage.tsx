@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { Button, SelectField } from "@/features/shared/components/Fields";
+import { SelectField } from "@/features/shared/components/Fields";
 import { useAuditLogs } from "../hooks/useUsers";
 import { actionLabel, outcomeText, outcomeTone } from "./auditLabels";
+import { Cards, CellNote, DataTable, ListToolbar, Pager, RowBadge } from "./kit";
 import { EmptyState, LoadState, PageHeader, formatWhen } from "./parts";
-import s from "./people.module.css";
 
 const ACTIONS = [
   "All actions",
@@ -38,80 +38,74 @@ export function AuditPage() {
   return (
     <>
       <PageHeader title="Audit log" lede="A permanent record of what each person did, from which IP address and where. Entries can’t be edited or deleted." />
-      <div className={s.toolbar}>
-        <SelectField
-          label="Show"
-          options={ACTIONS}
-          value={action || "All actions"}
-          onChange={(e) => {
-            setAction(e.target.value === "All actions" ? "" : e.target.value);
-            setPage(0);
-          }}
-        />
-      </div>
-      <LoadState isPending={isPending} error={error} onRetry={refetch}>
-        {result && (
-          <>
-            {result.data.length === 0 ? (
-              <EmptyState
-                title={action ? "Nothing recorded for this action" : "Nothing recorded yet"}
-                text={action ? "Choose “All actions” to see everything." : "Sign-ins, edits and changes will be listed here as they happen."}
-              />
-            ) : (
-            <div className={s.tableWrap}>
-              <table className={s.table}>
-                <thead>
-                  <tr>
-                    <th scope="col">When</th>
-                    <th scope="col">Who</th>
-                    <th scope="col">What</th>
-                    <th scope="col">Result</th>
-                    <th scope="col">IP address</th>
-                    <th scope="col">Where</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {result.data.map((e) => (
-                    <tr key={e.id}>
-                      <td className={s.nowrap}>{formatWhen(e.occurredAt)}</td>
-                      <td>
-                        {e.userEmail ?? "Not signed in"}
-                        {e.userRole && <div className={s.sub}>{e.userRole}</div>}
-                      </td>
-                      <td>
-                        <strong title={e.action}>{actionLabel(e.action)}</strong>
-                        <div className={s.sub}>
-                          {[e.entityType && `${e.entityType}${e.entityId ? ` ${e.entityId}` : ""}`, e.method && e.path && `${e.method} ${e.path}`, e.status]
-                            .filter(Boolean)
-                            .join(" · ")}
-                        </div>
-                        {e.details && <div className={s.sub}>{e.details}</div>}
-                      </td>
-                      <td>
-                        <span className={s[outcomeTone[e.outcome]]}>{outcomeText[e.outcome]}</span>
-                      </td>
-                      <td>{e.ipAddress}</td>
-                      <td>{e.location}</td>
+      <Cards>
+        <ListToolbar>
+          <SelectField
+            label="Show"
+            options={ACTIONS}
+            value={action || "All actions"}
+            onChange={(e) => {
+              setAction(e.target.value === "All actions" ? "" : e.target.value);
+              setPage(0);
+            }}
+          />
+        </ListToolbar>
+        <LoadState isPending={isPending} error={error} onRetry={refetch}>
+          {result && (
+            <>
+              {result.data.length === 0 ? (
+                <EmptyState
+                  title={action ? "Nothing recorded for this action" : "Nothing recorded yet"}
+                  text={action ? "Choose “All actions” to see everything." : "Sign-ins, edits and changes will be listed here as they happen."}
+                />
+              ) : (
+                <DataTable>
+                  <thead>
+                    <tr>
+                      <th scope="col">When</th>
+                      <th scope="col">Who</th>
+                      <th scope="col">What</th>
+                      <th scope="col">Result</th>
+                      <th scope="col">IP address</th>
+                      <th scope="col">Where</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            )}
-            <div className={s.pager}>
-              <Button variant="quiet" disabled={page === 0} onClick={() => setPage((p) => p - 1)}>
-                Newer
-              </Button>
-              <span>
-                Page {result.page + 1} of {Math.max(result.totalPages, 1)} · {result.total} entries
-              </span>
-              <Button variant="quiet" disabled={page + 1 >= result.totalPages} onClick={() => setPage((p) => p + 1)}>
-                Older
-              </Button>
-            </div>
-          </>
-        )}
-      </LoadState>
+                  </thead>
+                  <tbody>
+                    {result.data.map((e) => (
+                      <tr key={e.id}>
+                        <td>{formatWhen(e.occurredAt)}</td>
+                        <td>
+                          {e.userEmail ?? "Not signed in"}
+                          {e.userRole && <CellNote>{e.userRole}</CellNote>}
+                        </td>
+                        <td>
+                          <strong title={e.action}>{actionLabel(e.action)}</strong>
+                          <CellNote>
+                            {[e.entityType && `${e.entityType}${e.entityId ? ` ${e.entityId}` : ""}`, e.method && e.path && `${e.method} ${e.path}`, e.status]
+                              .filter(Boolean)
+                              .join(" · ")}
+                          </CellNote>
+                          {e.details && <CellNote>{e.details}</CellNote>}
+                        </td>
+                        <td>
+                          <RowBadge tone={outcomeTone[e.outcome]}>{outcomeText[e.outcome]}</RowBadge>
+                        </td>
+                        <td>{e.ipAddress}</td>
+                        <td>{e.location}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </DataTable>
+              )}
+              <Pager
+                label={`Page ${result.page + 1} of ${Math.max(result.totalPages, 1)} · ${result.total} entries`}
+                onNewer={page > 0 ? () => setPage((p) => p - 1) : undefined}
+                onOlder={page + 1 < result.totalPages ? () => setPage((p) => p + 1) : undefined}
+              />
+            </>
+          )}
+        </LoadState>
+      </Cards>
     </>
   );
 }
