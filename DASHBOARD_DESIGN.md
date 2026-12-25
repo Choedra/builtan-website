@@ -33,7 +33,7 @@ Components: `SaveControls` (top bar on desktop, bottom bar on mobile, leave warn
 - Text boxes start at 3 rows and grow with the text; no resize handle.
 - On/off settings use the one switch style, never checkboxes.
 
-Components: `EditorCard`, `PreviewPanel`, `PhotoField`, `AutoTextArea`, `SwitchField`.
+Components: `EditorCard` (or `EditorColumns` inside an open list row), `PreviewPanel`, `PhotoField`, `AutoTextArea`, `SwitchField`, `FieldPair`, `FieldGrid`, `FieldError`.
 
 ### B. List: Services, Projects, Our Values, Users, Audit log
 
@@ -41,13 +41,16 @@ Components: `EditorCard`, `PreviewPanel`, `PhotoField`, `AutoTextArea`, `SwitchF
 - "Add" is the top bar's primary action wherever adding is allowed.
 - Services, Projects and Our Values: a show/hide switch and an Edit button on each row. Edit opens the row in place, one row at a time.
 
-Components: `RowList`, `ListRow`, `Switch`.
+- Rows that open in place save on their own (`SaveButton` and Cancel at the row's foot, via `RowEditorActions`). Switching to another row asks before dropping unsaved changes.
+- Filters sit above the list in `ListToolbar` (`Segmented` tabs on the left, `ListSearch` on the right). The Audit log is a `DataTable` with the list's row height, and `Pager` below.
+
+Components: `RowList`, `ListRow` (`thumb` or `lead` for an avatar), `RowBadge`, `Switch`, `RowEditorActions`, `ListToolbar`, `Segmented`, `ListSearch`, `DataTable`, `CellNote`, `Pager`.
 
 ### C. Settings: My profile, Settings
 
 - Section name and help text on the left, fields on the right.
 
-Components: `SettingsSection`.
+Components: `SettingsSection`, `LinkRows`, `LinkButton`.
 
 ## Page details
 

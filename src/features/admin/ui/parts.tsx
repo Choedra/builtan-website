@@ -53,35 +53,6 @@ export function EmptyState({ title, text, action }: { title: string; text?: stri
   );
 }
 
-export function Panel({
-  title,
-  lede,
-  action,
-  children,
-}: {
-  title: string;
-  lede?: string;
-  /** A button for the whole section, shown at the right of its header. */
-  action?: ReactNode;
-  children: ReactNode;
-}) {
-  const id = useId();
-  return (
-    <section className={s.panel} aria-labelledby={id}>
-      <div className={s.panelHead}>
-        <div>
-          <h2 id={id} className={s.panelTitle}>
-            {title}
-          </h2>
-          {lede && <p className={s.panelLede}>{lede}</p>}
-        </div>
-        {action}
-      </div>
-      <div className={s.panelBody}>{children}</div>
-    </section>
-  );
-}
-
 /** A text box that starts at three rows and grows with its text, with no resize handle. */
 export function AutoTextArea(props: ComponentProps<typeof TextArea>) {
   const wrap = useRef<HTMLDivElement>(null);
@@ -102,67 +73,6 @@ export function AutoTextArea(props: ComponentProps<typeof TextArea>) {
     <div ref={wrap} className={s.autoGrow}>
       <TextArea rows={3} {...props} />
     </div>
-  );
-}
-
-/** An on/off switch. The label is for screen readers; the row around it shows what it controls. */
-export function Switch({ checked, onChange, label }: { checked: boolean; onChange: (on: boolean) => void; label: string }) {
-  return (
-    <button type="button" role="switch" aria-checked={checked} aria-label={label} className={s.switch} onClick={() => onChange(!checked)}>
-      <span className={s.switchKnob} />
-    </button>
-  );
-}
-
-/** "Save changes" in the top bar, for a form anywhere on the page (linked by its id). */
-export function TopBarSave({
-  formId,
-  dirty,
-  pending,
-  error,
-  invalid = false,
-  saved = false,
-  savedAt,
-  onDiscard,
-}: {
-  formId: string;
-  dirty: boolean;
-  pending: boolean;
-  error: Error | null;
-  /** The last save attempt stopped on fields that need fixing. */
-  invalid?: boolean;
-  saved?: boolean;
-  savedAt?: string;
-  onDiscard?: () => void;
-}) {
-  const confirmed = saved && !dirty && !pending && !error;
-  const status = invalid
-    ? "Check the highlighted fields"
-    : error
-      ? "Not saved"
-      : pending
-        ? ""
-        : dirty
-          ? "Unsaved changes"
-          : confirmed
-            ? "✓ Saved"
-            : savedAt
-              ? `Saved ${formatWhen(savedAt)}`
-              : "";
-  return (
-    <TopBarPortal slot="actions">
-      <span className={`${s.topSaveStatus} ${invalid || error ? s.topSaveBad : ""}`} role="status" aria-live="polite">
-        {status}
-      </span>
-      {dirty && onDiscard && !pending && (
-        <Button variant="quiet" onClick={onDiscard}>
-          Discard
-        </Button>
-      )}
-      <Button type="submit" form={formId} disabled={!dirty || pending}>
-        {pending ? "Saving…" : "Save changes"}
-      </Button>
-    </TopBarPortal>
   );
 }
 
@@ -197,11 +107,6 @@ export function Notice({ notice, onDismiss }: { notice: NoticeState; onDismiss: 
   );
 }
 
-/** "Shown on the website" / "Hidden" label for items that can be switched off. */
-export function ActiveBadge({ active }: { active: boolean }) {
-  return <span className={`${s.badge} ${active ? s.badgeOn : s.badgeOff}`}>{active ? "Shown on website" : "Hidden"}</span>;
-}
-
 /** Loading and error states for a page's data. Renders children once data is there. */
 export function LoadState({
   isPending,
@@ -234,49 +139,6 @@ export function LoadState({
     );
   }
   return <>{children}</>;
-}
-
-/** Save button plus a polite status line, for forms that edit one thing. */
-export function SaveRow({
-  dirty,
-  pending,
-  error,
-  savedAt,
-  saved = false,
-  onDiscard,
-}: {
-  dirty: boolean;
-  pending: boolean;
-  error: Error | null;
-  savedAt?: string;
-  /** The last save worked (pass the mutation's isSuccess). Shows a clear confirmation while nothing is unsaved. */
-  saved?: boolean;
-  onDiscard?: () => void;
-}) {
-  const confirmed = saved && !dirty && !pending && !error;
-  return (
-    <div className={s.saveRow}>
-      <Button type="submit" disabled={!dirty || pending}>
-        {pending ? "Saving…" : "Save changes"}
-      </Button>
-      {dirty && onDiscard && !pending && (
-        <Button variant="quiet" onClick={onDiscard}>
-          Discard
-        </Button>
-      )}
-      <p className={error ? s.saveError : confirmed ? s.saveOk : s.saveNote} role="status" aria-live="polite">
-        {error
-          ? `Not saved. ${error.message}`
-          : dirty
-            ? "You have changes that aren’t saved."
-            : confirmed
-              ? `✓ Saved. Your changes are on the website now.${savedAt ? ` (${formatWhen(savedAt)})` : ""}`
-              : savedAt
-                ? `Last saved ${formatWhen(savedAt)}.`
-                : ""}
-      </p>
-    </div>
-  );
 }
 
 export function formatWhen(iso: string) {
